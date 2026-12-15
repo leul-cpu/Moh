@@ -1,713 +1,879 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // Mobile Menu Toggle
-    const mobileBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const mobileLinks = document.querySelectorAll('.mobile-link');
-    const menuIcon = mobileBtn.querySelector('i');
+(() => {
+  'use strict';
 
-    const toggleMenu = () => {
-        const isActive = mobileMenu.classList.toggle('active');
-        mobileBtn.setAttribute('aria-expanded', isActive);
+  const THEMES = ['cream', 'bordeaux', 'black'];
+  const THEME_HEX = {
+    cream: '#F5E6B8',
+    bordeaux: '#5F0B1F',
+    black: '#131211'
+  };
 
-        if (isActive) {
-            menuIcon.classList.replace('ph-list', 'ph-x');
-            mobileBtn.setAttribute('aria-label', 'Close Menu');
-            document.body.style.overflow = 'hidden'; // Prevent scrolling
-            // Focus the first link after a short delay for animation
-            setTimeout(() => {
-                const firstLink = mobileMenu.querySelector('.mobile-link');
-                if (firstLink) firstLink.focus();
-            }, 300);
-        } else {
-            menuIcon.classList.replace('ph-x', 'ph-list');
-            mobileBtn.setAttribute('aria-label', 'Toggle Menu');
-            document.body.style.overflow = '';
-        }
-    };
-
-    mobileBtn.addEventListener('click', toggleMenu);
-
-    mobileLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            if (mobileMenu.classList.contains('active')) {
-                toggleMenu();
-            }
-        });
-    });
-
-    // Close on Escape and Focus Trap for Mobile Menu
-    document.addEventListener('keydown', (e) => {
-        if (!mobileMenu.classList.contains('active')) return;
-
-        if (e.key === 'Escape') {
-            toggleMenu();
-            mobileBtn.focus();
-        } else if (e.key === 'Tab') {
-            const focusableElements = mobileMenu.querySelectorAll('.mobile-link');
-            const allFocusable = [mobileBtn, ...Array.from(focusableElements)];
-            const firstElement = allFocusable[0];
-            const lastElement = allFocusable[allFocusable.length - 1];
-
-            if (e.shiftKey) {
-                if (document.activeElement === firstElement) {
-                    lastElement.focus();
-                    e.preventDefault();
-                }
-            } else {
-                if (document.activeElement === lastElement) {
-                    firstElement.focus();
-                    e.preventDefault();
-                }
-            }
-        }
-    });
-
-    // Scroll Progress Indicator
-    const scrollProgress = document.getElementById('scroll-progress');
-    const updateScrollProgress = () => {
-        if (!scrollProgress) return;
-        const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-
-        // Force 100% when extremely close to the bottom to account for dynamic layout/subpixel rendering
-        const isNearBottom = scrollTop + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 10;
-        const finalPercent = isNearBottom ? 100 : Math.min(100, Math.max(0, scrollPercent));
-
-        scrollProgress.style.width = `${finalPercent}%`;
-    };
-
-    // Sticky Navbar
-    const navbar = document.getElementById('navbar');
-    
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-        updateScrollProgress();
-    });
-
-    // Initial check in case of refresh
-    if (window.scrollY > 50) {
-        navbar.classList.add('scrolled');
+  const REEL_ITEMS = [
+    {
+      id: 'portrait',
+      key: 'portrait',
+      isPortrait: true,
+      shortName: 'Mohammed',
+      title: 'I edit short videos and run social accounts for brands in Ethiopia.',
+      client: '',
+      category: '',
+      url: '',
+      isDark: false
+    },
+    {
+      id: 'v1',
+      key: 'ZSXDvSJfA',
+      shortName: 'Madiga',
+      title: 'Eat Healthy. Feel Great. Relax in Comfort.',
+      client: 'Madiga Cafe',
+      category: 'cafes',
+      url: 'https://vt.tiktok.com/ZSXDvSJfA/',
+      isDark: false
+    },
+    {
+      id: 'v2',
+      key: 'ZSHKjf5Wv',
+      shortName: 'Viral',
+      title: 'Top Performing Video',
+      client: 'Atlantic Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSHKjf5Wv/',
+      isDark: false
+    },
+    {
+      id: 'v3',
+      key: 'ZSQJv829J',
+      shortName: 'Teaser',
+      title: 'Coming Soon Teaser',
+      client: 'Sheva Toys',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSQJv829J/',
+      isDark: true
+    },
+    {
+      id: 'v4',
+      key: 'ZSx2BBGY1',
+      shortName: 'Chairs',
+      title: 'Chairs & Table Set',
+      client: 'Atlantic Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSx2BBGY1/',
+      isDark: false
+    },
+    {
+      id: 'v5',
+      key: 'ZSx2B2XWW',
+      shortName: 'Umbrella',
+      title: 'Lighted Umbrellas (3x3)',
+      client: 'Atlantic Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSx2B2XWW/',
+      isDark: false
+    },
+    {
+      id: 'v6',
+      key: 'ZSxWE7E5y',
+      shortName: 'Patio',
+      title: '4 Set Chair With One Table',
+      client: 'Atlantic Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSxWE7E5y/',
+      isDark: false
+    },
+    {
+      id: 'v7',
+      key: 'ZSHKjD3KA',
+      shortName: 'Park',
+      title: 'Friendship Park Project',
+      client: 'Yidenkachew Gardening',
+      category: 'gardens',
+      url: 'https://vt.tiktok.com/ZSHKjD3KA/',
+      isDark: false
+    },
+    {
+      id: 'v8',
+      key: 'ZSQmko8rN',
+      shortName: 'Washer',
+      title: 'Washing Machine',
+      client: 'Perfect Electronics',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSQmko8rN/',
+      isDark: false
+    },
+    {
+      id: 'v9',
+      key: 'ZSHKj6q91',
+      shortName: 'Garden',
+      title: 'Gardening Services',
+      client: 'Yidenkachew Gardening',
+      category: 'gardens',
+      url: 'https://vt.tiktok.com/ZSHKj6q91/',
+      isDark: false
+    },
+    {
+      id: 'v10',
+      key: 'ZSmYVKx3j',
+      shortName: 'Skills',
+      title: 'Highlight Reel 1',
+      client: 'Football',
+      category: 'football',
+      url: 'https://vt.tiktok.com/ZSmYVKx3j/',
+      isDark: true
+    },
+    {
+      id: 'v11',
+      key: 'ZSmYqJ3sB',
+      shortName: 'Match',
+      title: 'Match Summary',
+      client: 'Football',
+      category: 'football',
+      url: 'https://vt.tiktok.com/ZSmYqJ3sB/',
+      isDark: false
+    },
+    {
+      id: 'v12',
+      key: 'ZSmYVP952',
+      shortName: 'Apparel',
+      title: 'Brand Showcase',
+      client: 'NUR Men\'s Wear',
+      category: 'fashion',
+      url: 'https://vt.tiktok.com/ZSmYVP952/',
+      isDark: false
+    },
+    {
+      id: 'v13',
+      key: 'ZSmYVG9yv',
+      shortName: 'Style',
+      title: 'Highlight Reel',
+      client: 'NUR Men\'s Wear',
+      category: 'fashion',
+      url: 'https://vt.tiktok.com/ZSmYVG9yv/',
+      isDark: false
+    },
+    {
+      id: 'v14',
+      key: 'ZSmYVbfnR',
+      shortName: 'Studio',
+      title: 'Styling BTS',
+      client: 'NUR Men\'s Wear',
+      category: 'fashion',
+      url: 'https://vt.tiktok.com/ZSmYVbfnR/',
+      isDark: false
+    },
+    {
+      id: 'v15',
+      key: 'ZSmYV9oPs',
+      shortName: 'Outfits',
+      title: 'Creative Transition',
+      client: 'NUR Men\'s Wear',
+      category: 'fashion',
+      url: 'https://vt.tiktok.com/ZSmYV9oPs/',
+      isDark: false
+    },
+    {
+      id: 'v16',
+      key: 'ZSmYqyRFw',
+      shortName: 'Cafe',
+      title: 'Cafe Vibe Reel',
+      client: 'Cafe Promo',
+      category: 'cafes',
+      url: 'https://vt.tiktok.com/ZSmYqyRFw/',
+      isDark: true
+    },
+    {
+      id: 'v17',
+      key: 'ZSmYqBkUd',
+      shortName: 'Event',
+      title: 'Religious Institution',
+      client: 'Community Coverage',
+      category: 'community',
+      url: 'https://vt.tiktok.com/ZSmYqBkUd/',
+      isDark: false
+    },
+    {
+      id: 'v18',
+      key: 'ZSmYq8Fhv',
+      shortName: 'Tutors',
+      title: 'Wabi Tutors',
+      client: 'Education Promotion',
+      category: 'community',
+      url: 'https://vt.tiktok.com/ZSmYq8Fhv/',
+      isDark: false
+    },
+    {
+      id: 'v19',
+      key: 'ZSmYqBh9S',
+      shortName: 'Stitch',
+      title: 'Embroidery Trading',
+      client: 'Embroidery Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSmYqBh9S/',
+      isDark: false
+    },
+    {
+      id: 'v20',
+      key: 'ZSCks3jRY',
+      shortName: 'Toys',
+      title: 'Toys Showcase',
+      client: 'Sheva Toys',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSCks3jRY/',
+      isDark: false
+    },
+    {
+      id: 'v21',
+      key: 'ZSCkGrwpT',
+      shortName: 'Nesbir',
+      title: 'Nesbir Trading PLC',
+      client: 'Nesbir Trading',
+      category: 'products',
+      url: 'https://vt.tiktok.com/ZSCkGrwpT/',
+      isDark: false
     }
-    updateScrollProgress();
+  ];
 
-    // Email link: try device mail app first, then fallback to Gmail compose.
-    const emailContactLink = document.getElementById('email-contact-link');
-    if (emailContactLink) {
-        emailContactLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            const mailtoUrl = 'mailto:Mohammedalewi7@gmail.com?subject=Project%20Inquiry&body=Hi%20Mohammed%2C%0A%0AI%20would%20like%20to%20work%20with%20you%20on%20...';
-            const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=Mohammedalewi7@gmail.com&su=Project%20Inquiry&body=Hi%20Mohammed%2C%0A%0AI%20would%20like%20to%20work%20with%20you%20on%20...';
-
-            let pageHidden = false;
-            const onVisibilityChange = () => {
-                if (document.hidden) pageHidden = true;
-            };
-            document.addEventListener('visibilitychange', onVisibilityChange);
-
-            window.location.href = mailtoUrl;
-
-            setTimeout(() => {
-                document.removeEventListener('visibilitychange', onVisibilityChange);
-                if (!pageHidden) {
-                    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
-                }
-            }, 900);
-        });
+  const SERVICES = [
+    {
+      name: 'Video editing',
+      desc: 'Short cuts for TikTok and Reels that hold people in the first three seconds.',
+      covers: ['ZSHKjf5Wv', 'ZSmYV9oPs', 'ZSmYVKx3j']
+    },
+    {
+      name: 'Social media',
+      desc: 'I run your profiles: posting, replies and organic growth.',
+      covers: ['ZSx2B2XWW', 'ZSCks3jRY', 'ZSXDvSJfA']
+    },
+    {
+      name: 'Content',
+      desc: 'Ideas and visuals made around your brand.',
+      covers: ['ZSmYVP952', 'ZSQmko8rN', 'ZSCkGrwpT']
+    },
+    {
+      name: 'Strategy',
+      desc: 'Campaign plans based on data.',
+      covers: ['ZSHKjD3KA', 'ZSmYq8Fhv', 'ZSx2BBGY1']
+    },
+    {
+      name: 'Graphic design',
+      desc: 'Banners, visuals and branded assets.',
+      covers: ['ZSQJv829J', 'ZSmYqBh9S', 'ZSmYVG9yv']
+    },
+    {
+      name: 'Event filming',
+      desc: 'Filmed on site, cut to the highlights.',
+      covers: ['ZSmYqBkUd', 'ZSmYqJ3sB', 'ZSHKj6q91']
     }
+  ];
 
-    // Contact Form Handler: generate mailto link with form values
-    const contactForm = document.getElementById('contact-form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
+  const BRANDS = [
+    { name: 'Atlantic Trading', url: 'https://www.tiktok.com/@atlantic.trading', cover: 'ZSx2B2XWW' },
+    { name: "NUR Men's Wear", url: 'https://www.tiktok.com/@nur_mens_wear3', cover: 'ZSmYVP952' },
+    { name: 'Sheva Toys', url: 'https://www.tiktok.com/@sheva.toys', cover: 'ZSCks3jRY' },
+    { name: 'Yidenkachew Gardening', url: 'https://www.tiktok.com/@yidenkachew.gardening', cover: 'ZSHKjD3KA' },
+    { name: 'Perfect Electronics', url: 'https://www.tiktok.com/@perfectelectronicsss', cover: 'ZSQmko8rN' },
+    { name: 'Wabi Tutors', url: 'https://www.tiktok.com/@wabi.tutors', cover: 'ZSmYq8Fhv' },
+    { name: 'College Adama Academy', url: 'https://www.tiktok.com/@collegeadama_academy', cover: 'ZSmYqJ3sB' },
+    { name: 'Embroidery Trading', url: 'https://www.tiktok.com/@embroidery.trading', cover: 'ZSmYqBh9S' },
+    { name: 'Nesbir Trading', url: 'https://vt.tiktok.com/ZSCkGrwpT/', cover: 'ZSCkGrwpT' }
+  ];
 
-            // Part 6: Loading state
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Sending...';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktopQuery = window.matchMedia('(min-width: 1024px)');
 
-            const formStatus = document.getElementById('form-status');
-            if (formStatus) {
-                formStatus.className = 'form-status';
-                formStatus.innerHTML = '';
-            }
+  const stageEl = document.getElementById('videos');
+  const wordTopEl = document.getElementById('hero-word-top');
+  const wordBottomEl = document.getElementById('hero-word-bottom');
+  const reelViewport = document.getElementById('reel-viewport');
+  const reelTrack = document.getElementById('reel-track');
+  const reelPrevBtn = document.getElementById('reel-prev');
+  const reelNextBtn = document.getElementById('reel-next');
+  const reelCaptionEl = document.getElementById('reel-caption');
+  const reelMainBtn = document.getElementById('reel-main-btn');
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
 
-            const name = document.getElementById('contact-name').value;
-            const email = document.getElementById('contact-email').value;
-            const message = document.getElementById('contact-message').value;
+  const menuToggle = document.getElementById('menu-toggle');
+  const menuClose = document.getElementById('menu-close');
+  const mobileDrawer = document.getElementById('mobile-drawer');
 
-            const subject = encodeURIComponent(`Project Inquiry from ${name}`);
-            const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+  const seeAllBtn = null;
+  const allVideosPanel = document.getElementById('all-videos-panel');
+  const videosGrid = document.getElementById('videos-grid');
+  const filterPills = document.querySelectorAll('.filter-pill');
 
-            const mailtoUrl = `mailto:Mohammedalewi7@gmail.com?subject=${subject}&body=${body}`;
-            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=Mohammedalewi7@gmail.com&su=${subject}&body=${body}`;
+  const servicesList = document.getElementById('services-list');
+  const brandsParagraph = document.getElementById('brands-paragraph');
 
-            let pageHidden = false;
-            const onVisibilityChange = () => {
-                if (document.hidden) pageHidden = true;
-            };
-            document.addEventListener('visibilitychange', onVisibilityChange);
+  // Create real anchor for "Watch on TikTok" alongside the "Spin the reel" button
+  const watchLink = document.createElement('a');
+  watchLink.className = 'btn btn-main';
+  watchLink.target = '_blank';
+  watchLink.rel = 'noopener noreferrer';
+  watchLink.textContent = 'Watch on TikTok';
+  watchLink.hidden = true;
+  reelMainBtn.insertAdjacentElement('afterend', watchLink);
 
-            window.location.href = mailtoUrl;
+  // =========================================================
+  // HELPERS
+  // =========================================================
 
-            setTimeout(() => {
-                document.removeEventListener('visibilitychange', onVisibilityChange);
-                if (!pageHidden) {
-                    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
-                }
-            }, 900);
+  function wrapIndex(i) {
+    const len = REEL_ITEMS.length;
+    return ((i % len) + len) % len;
+  }
 
-            // Part 6: Reset button after send
-            setTimeout(() => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
-                contactForm.reset();
-                if (formStatus) {
-                    formStatus.className = 'form-status success';
-                    formStatus.innerHTML = `<strong>Inquiry initiated!</strong> Your email client should open shortly. If not, click to send via <a href="${mailtoUrl}" class="status-link">Default Mail</a> or <a href="${gmailUrl}" target="_blank" rel="noopener noreferrer" class="status-link">Gmail</a>.`;
-                }
-            }, 1200);
-        });
-    }
+  function applyImageSources(img, key, isHighPriority) {
+    const src240 = `assets/webp/${key}-240.webp`;
+    const src400 = `assets/webp/${key}-400.webp`;
+    const src540 = `assets/webp/${key}-540.webp`;
 
-    const animatedElements = document.querySelectorAll('.fade-up, .fade-in');
-
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.15
-    };
-
-    const scrollObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                // Optional: stop observing once it has become visible
-                // observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    animatedElements.forEach(el => {
-        scrollObserver.observe(el);
-    });
-
-    // --- Scroll Spy Logic ---
-    const navLinks = document.querySelectorAll('.nav-link, .mobile-link, .navbar .btn');
-    const sections = document.querySelectorAll('section[id]');
-
-    const spyObserverOptions = {
-        root: null,
-        rootMargin: '-20% 0px -70% 0px',
-        threshold: 0
-    };
-
-    const spyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-
-                navLinks.forEach(link => {
-                    const href = link.getAttribute('href');
-                    if (href === `#${id}`) {
-                        link.classList.add('active');
-                        link.setAttribute('aria-current', 'page');
-                    } else if (href && href.startsWith('#')) {
-                        link.classList.remove('active');
-                        link.removeAttribute('aria-current');
-                    }
-                });
-            }
-        });
-    }, spyObserverOptions);
-
-    sections.forEach(section => spyObserver.observe(section));
-
-    // --- Private Videos Logic ---
-    const privateVideos = document.querySelectorAll('.main-video');
-    
-    // 1. Pause other videos when one is played
-    privateVideos.forEach(video => {
-        video.addEventListener('play', () => {
-            privateVideos.forEach(otherVideo => {
-                if (otherVideo !== video && !otherVideo.paused) {
-                    otherVideo.pause();
-                }
-            });
-        });
-    });
-
-    // 2. Pause video if it scrolls out of view
-    const videoObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting && !entry.target.paused) {
-                entry.target.pause();
-            }
-        });
-    }, { threshold: 0.1 });
-
-    privateVideos.forEach(video => {
-        videoObserver.observe(video);
-    });
-
-    // --- Portfolio Filtering & Lightbox Logic ---
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const portfolioCards = document.querySelectorAll('.portfolio-card');
-    const emptyState = document.getElementById('portfolio-empty-state');
-
-    // Dynamic Portfolio Counts
-    if (filterBtns.length && portfolioCards.length) {
-        const gridCards = Array.from(portfolioCards).filter(c => c.closest('.modern-portfolio-grid'));
-        const counts = { all: gridCards.length };
-        gridCards.forEach(card => {
-            const cat = card.getAttribute('data-category');
-            if (cat) counts[cat] = (counts[cat] || 0) + 1;
-        });
-
-        filterBtns.forEach(btn => {
-            const filter = btn.getAttribute('data-filter');
-            const count = counts[filter] || 0;
-
-            // Idempotency: check if label already exists
-            let countLabel = btn.querySelector('.filter-count');
-            if (!countLabel) {
-                // Add a space for separation
-                btn.appendChild(document.createTextNode(' '));
-                countLabel = document.createElement('small');
-                countLabel.className = 'filter-count text-muted';
-                // Using a small amount of inline style for fine-tuning as no
-                // utility classes for opacity/spacing exist in this custom CSS.
-                countLabel.style.opacity = '0.7';
-                btn.appendChild(countLabel);
-            }
-            countLabel.textContent = `(${count})`;
-        });
-    }
-
-    // Lightbox DOM elements
-    const lightbox = document.getElementById('video-lightbox');
-    const lightboxOverlay = lightbox.querySelector('.lightbox-overlay');
-    const lightboxClose = document.getElementById('lightbox-close');
-    const lightboxPrev = document.getElementById('lightbox-prev');
-    const lightboxNext = document.getElementById('lightbox-next');
-    const lightboxIframe = document.getElementById('lightbox-iframe');
-    const lightboxCategory = document.getElementById('lightbox-category');
-    const lightboxTitle = document.getElementById('lightbox-title');
-    const lightboxDesc = document.getElementById('lightbox-desc');
-    const lightboxTiktokLink = document.getElementById('lightbox-tiktok-link');
-    const lightboxLoader = lightbox.querySelector('.lightbox-loader');
-
-    let currentCategoryCards = [];
-    let currentCardIndex = -1;
-    let lastActiveElement = null;
-
-    filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // Hide the empty state message once a filter is clicked
-            if (emptyState) {
-                emptyState.classList.add('hidden');
-            }
-
-            // Remove active class and update aria-pressed from all
-            filterBtns.forEach(b => {
-                b.classList.remove('active');
-                b.setAttribute('aria-pressed', 'false');
-            });
-            btn.classList.add('active');
-            btn.setAttribute('aria-pressed', 'true');
-
-            const filterValue = btn.getAttribute('data-filter');
-
-            portfolioCards.forEach(card => {
-                // Ignore cards not in the filterable grid
-                if (!card.closest('.modern-portfolio-grid')) return;
-                
-                let shouldShow = false;
-                if (filterValue === 'all') {
-                    shouldShow = true;
-                } else if (card.getAttribute('data-category') === filterValue) {
-                    shouldShow = true;
-                }
-
-                if (shouldShow) {
-                    card.classList.remove('hidden');
-                    // Force a reflow to restart the CSS animation
-                    void card.offsetWidth;
-                    card.classList.add('animate-enter');
-                } else {
-                    card.classList.add('hidden');
-                    card.classList.remove('animate-enter');
-                }
-            });
-        });
-    });
-
-    // Lazy Load thumbnails from pre-fetched thumbnailsData.js
-    if (typeof thumbnailsData !== 'undefined') {
-        const thumbnailObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const card = entry.target;
-                    const link = card.querySelector('a');
-                    const bg = card.querySelector('.card-bg');
-                    
-                    if (link && bg && !bg.classList.contains('video-bg') && !bg.style.backgroundImage) {
-                        const href = link.getAttribute('href');
-                        const data = thumbnailsData[link.href] || thumbnailsData[href];
-                        const thumbUrl = (data && typeof data === 'object') ? data.thumbnail : data;
-
-                        if (thumbUrl) {
-                            const img = new Image();
-                            img.src = thumbUrl;
-                            img.onload = () => {
-                                bg.style.backgroundImage = `linear-gradient(to top, rgba(18, 18, 18, 0.8), rgba(18, 18, 18, 0.2)), url('${thumbUrl}')`;
-                                bg.style.backgroundSize = 'cover';
-                                bg.style.backgroundPosition = card.dataset.thumbPosition || 'center';
-                                bg.classList.add('loaded');
-                            };
-                        }
-                    }
-                    observer.unobserve(card);
-                }
-            });
-        }, { rootMargin: '200px 0px', threshold: 0.01 });
-
-        portfolioCards.forEach(card => {
-            if (card.closest('.modern-portfolio-grid')) {
-                thumbnailObserver.observe(card);
-            }
-        });
+    img.src = src400;
+    img.srcset = `${src240} 240w, ${src400} 400w, ${src540} 540w`;
+    img.sizes = '(max-width: 767px) 236px, 262px';
+    img.width = 400;
+    img.height = 711;
+    img.decoding = 'async';
+    if (isHighPriority) {
+      img.setAttribute('fetchpriority', 'high');
     } else {
-        console.warn('thumbnailsData is not defined. Make sure thumbnailsData.js is loaded.');
+      img.removeAttribute('fetchpriority');
+    }
+  }
+
+  function prefetchNeighbors(centerIdx) {
+    [-1, 1, -2, 2].forEach((offset) => {
+      const item = REEL_ITEMS[wrapIndex(centerIdx + offset)];
+      const preloadImg = new Image();
+      preloadImg.src = `assets/webp/${item.key}-400.webp`;
+    });
+  }
+
+  // =========================================================
+  // 3D REEL (DOM Pool: 5 on phones, 9 on desktop)
+  // =========================================================
+
+  let currentIndex = 0;
+  let themeStep = 0;
+  let pool = [];
+
+  function getPoolSize() {
+    return desktopQuery.matches ? 9 : 5;
+  }
+
+  function buildPool() {
+    const size = getPoolSize();
+    reelTrack.innerHTML = '';
+    pool = [];
+
+    for (let i = 0; i < size; i++) {
+      const card = document.createElement('div');
+      card.className = 'reel-card';
+      card.setAttribute('role', 'group');
+
+      const img = document.createElement('img');
+      card.appendChild(img);
+
+      card.addEventListener('click', () => {
+        if (justDragged) return;
+        const idx = Number(card.dataset.itemIndex);
+        if (idx === currentIndex) {
+          const item = REEL_ITEMS[idx];
+          if (!item.isPortrait && item.url) {
+            window.open(item.url, '_blank', 'noopener,noreferrer');
+          } else {
+            goTo(currentIndex + 1, 1);
+          }
+        } else {
+          const delta = Number(card.dataset.offset);
+          goTo(currentIndex + delta, delta >= 0 ? 1 : -1);
+        }
+      });
+
+      reelTrack.appendChild(card);
+      pool.push({ el: card, img, itemIndex: -1 });
+    }
+  }
+
+  function getCardTransform(offset, isDesktop, dragFrac = 0) {
+    const shifted = offset + dragFrac;
+    const abs = Math.abs(shifted);
+    if (isDesktop) {
+      const x = shifted * 182;
+      const z = abs < 0.5 ? 64 - abs * 40 : -abs * 95;
+      const ry = shifted * -14;
+      const scale = Math.max(0.76, 1.06 - abs * 0.08);
+      const opacity = abs <= 3.3 ? 1 : 0;
+      const zIndex = Math.round(20 - abs);
+      return {
+        transform: `translate3d(${x}px, 0, ${z}px) rotateY(${ry}deg) scale(${scale})`,
+        opacity,
+        zIndex
+      };
     }
 
-    // Lightbox interactivity functions
-    const openVideo = (videoId, cardElement, isNavigation = false) => {
-        const titleText = cardElement.querySelector('h4').textContent.trim();
-        const descText = cardElement.querySelector('p').textContent.trim();
-        const originalLink = cardElement.querySelector('a').href;
-
-        lightboxCategory.innerHTML = cardElement.querySelector('.category-tag').innerHTML;
-        lightboxTitle.textContent = titleText;
-        lightboxDesc.textContent = descText;
-        lightboxTiktokLink.href = originalLink;
-        lightboxTiktokLink.setAttribute('aria-label', `Watch ${titleText} on TikTok`);
-
-        // Show loader and set iframe src
-        lightboxLoader.style.display = 'block';
-        lightboxIframe.style.display = 'none';
-        lightboxIframe.title = `TikTok Video: ${titleText}`;
-        
-        // Use TikTok's responsive embed player format
-        lightboxIframe.src = `https://www.tiktok.com/player/v1/${videoId}?music_info=1&description=0`;
-
-        lightboxIframe.onload = () => {
-            lightboxLoader.style.display = 'none';
-            lightboxIframe.style.display = 'block';
-        };
-
-        // Accessibility: Store trigger and manage focus
-        if (!isNavigation) {
-            lastActiveElement = document.activeElement;
-        } else {
-            lastActiveElement = cardElement.querySelector('.play-btn-circle') || cardElement.querySelector('a');
-        }
-
-        // Hide navigation buttons if there is only one card in the active category
-        if (currentCategoryCards.length <= 1) {
-            lightboxPrev.style.display = 'none';
-            lightboxNext.style.display = 'none';
-        } else {
-            lightboxPrev.style.display = '';
-            lightboxNext.style.display = '';
-        }
-
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden'; // Prevent main page scrolling
-
-        // Focus the close button after a small delay to ensure visibility
-        setTimeout(() => lightboxClose.focus(), 100);
+    const x = shifted * 172;
+    const z = abs < 0.5 ? 40 - abs * 40 : -abs * 115;
+    const ry = shifted * -18;
+    const scale = Math.max(0.78, 1.02 - abs * 0.08);
+    const opacity = abs <= 1.45 ? 1 : 0;
+    const zIndex = Math.round(20 - abs);
+    return {
+      transform: `translate3d(${x}px, 0, ${z}px) rotateY(${ry}deg) scale(${scale})`,
+      opacity,
+      zIndex
     };
+  }
 
-    const closeLightbox = () => {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = ''; // Restore page scrolling
-        lightboxIframe.src = ''; // Clear iframe to stop playback/audio instantly
+  function renderReel(instant = false, dragFrac = 0) {
+    const isDesktop = desktopQuery.matches;
+    const half = Math.floor(pool.length / 2);
 
-        // Accessibility: Restore focus
-        if (lastActiveElement) {
-            lastActiveElement.focus();
-        }
-    };
-
-    const navigateLightbox = (direction) => {
-        if (currentCardIndex === -1 || currentCategoryCards.length <= 1) return;
-
-        if (direction === 'next') {
-            currentCardIndex = (currentCardIndex + 1) % currentCategoryCards.length;
-        } else {
-            currentCardIndex = (currentCardIndex - 1 + currentCategoryCards.length) % currentCategoryCards.length;
-        }
-
-        const nextCard = currentCategoryCards[currentCardIndex];
-        const nextLink = nextCard.querySelector('a');
-        const nextHref = nextLink.getAttribute('href');
-        const nextData = thumbnailsData[nextLink.href] || thumbnailsData[nextHref];
-
-        if (nextData && nextData.video_id) {
-            openVideo(nextData.video_id, nextCard, true);
-        }
-    };
-
-    // Card click event attachment
-    portfolioCards.forEach(card => {
-        if (!card.closest('.modern-portfolio-grid')) return;
-
-        card.addEventListener('click', (e) => {
-            const link = card.querySelector('a');
-            if (!link) return;
-
-            // Intercept normal new tab click behavior
-            e.preventDefault();
-            e.stopPropagation();
-
-            const href = link.getAttribute('href');
-            const data = thumbnailsData[link.href] || thumbnailsData[href];
-
-            if (data && data.video_id) {
-                // Determine current active filter to only navigate through visible cards
-                const activeFilter = document.querySelector('.filter-btn.active');
-                const activeFilterValue = activeFilter ? activeFilter.getAttribute('data-filter') : 'all';
-
-                // Get current filtered list of cards
-                currentCategoryCards = Array.from(portfolioCards).filter(c => {
-                    if (!c.closest('.modern-portfolio-grid')) return false;
-                    if (activeFilterValue === 'all') return true;
-                    return c.getAttribute('data-category') === activeFilterValue;
-                });
-
-                currentCardIndex = currentCategoryCards.indexOf(card);
-                openVideo(data.video_id, card);
-            } else {
-                // Fallback link navigation if oEmbed failed/missing video ID
-                window.open(link.href, '_blank', 'noopener,noreferrer');
-            }
-        });
-    });
-
-    // Control triggers setup
-    lightboxClose.addEventListener('click', closeLightbox);
-    lightboxOverlay.addEventListener('click', closeLightbox);
-    lightboxPrev.addEventListener('click', () => navigateLightbox('prev'));
-    lightboxNext.addEventListener('click', () => navigateLightbox('next'));
-
-
-
-    // Keyboard controls (Esc, Tab, Left/Right arrow keys)
-    document.addEventListener('keydown', (e) => {
-        if (!lightbox.classList.contains('active')) return;
-
-        if (e.key === 'Escape') {
-            closeLightbox();
-        } else if (e.key === 'ArrowRight') {
-            navigateLightbox('next');
-        } else if (e.key === 'ArrowLeft') {
-            navigateLightbox('prev');
-        } else if (e.key === 'Tab') {
-            // Focus trap logic
-            const focusableElements = Array.from(lightbox.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-                .filter(el => el.offsetWidth > 0 || el.offsetHeight > 0);
-            const firstElement = focusableElements[0];
-            const lastElement = focusableElements[focusableElements.length - 1];
-
-            if (e.shiftKey) {
-                if (document.activeElement === firstElement) {
-                    lastElement.focus();
-                    e.preventDefault();
-                }
-            } else {
-                if (document.activeElement === lastElement) {
-                    firstElement.focus();
-                    e.preventDefault();
-                }
-            }
-        }
-    });
-
-    // Initially hide all portfolio items because no filter is active by default
-    portfolioCards.forEach(card => {
-        if (card.closest('.modern-portfolio-grid')) {
-            card.classList.add('hidden');
-        }
-    });
-
-    // Dynamic Portfolio Card ARIA labels for Screen Reader accessibility
-    portfolioCards.forEach(card => {
-        const link = card.querySelector('.play-btn-circle');
-        if (!link) return;
-        const h4 = card.querySelector('h4');
-        const p = card.querySelector('p');
-        const titleText = h4 ? h4.textContent.trim() : '';
-        const descText = p ? p.textContent.trim() : '';
-        let ariaLabel = 'Play video';
-        if (titleText && descText) {
-            ariaLabel = `Play ${titleText} - ${descText}`;
-        } else if (titleText) {
-            ariaLabel = `Play ${titleText}`;
-        } else if (descText) {
-            ariaLabel = `Play ${descText}`;
-        }
-        link.setAttribute('aria-label', ariaLabel);
-    });
-
-    // Trigger programmatic click on "All Works" button to show them by default
-    const allWorksBtn = document.querySelector('.filter-btn[data-filter="all"]');
-    if (allWorksBtn) {
-        allWorksBtn.click();
+    // Assign each pool slot to an offset [-half .. +half] based on itemIndex mod pool.length
+    // so existing DOM nodes keep their identity when shifting by 1.
+    const assignments = new Map();
+    for (let offset = -half; offset <= half; offset++) {
+      const idx = wrapIndex(currentIndex + offset);
+      const slotIndex = ((currentIndex + offset) % pool.length + pool.length) % pool.length;
+      assignments.set(slotIndex, { offset, idx });
     }
 
-    // Scroll indicator opacity fade
-    const scrollIndicator = document.querySelector('.scroll-indicator');
-    if (scrollIndicator) {
-        window.addEventListener('scroll', () => {
-            scrollIndicator.style.opacity = Math.max(0, 1 - window.scrollY / 300);
-        }, { passive: true });
-    }
-// --- Part 2.1: Magnetic buttons (desktop only) ---
-const magneticBtns = document.querySelectorAll('.btn-primary, .btn-outline, .filter-btn');
+    pool.forEach((slot, sIdx) => {
+      const target = assignments.get(sIdx);
+      if (!target) return;
 
-if (!window.matchMedia('(pointer: coarse)').matches) {
-    magneticBtns.forEach(btn => {
-        btn.addEventListener('mousemove', (e) => {
-            const rect = btn.getBoundingClientRect();
-            const x = e.clientX - rect.left - rect.width  / 2;
-            const y = e.clientY - rect.top  - rect.height / 2;
-            btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
-        });
-        btn.addEventListener('mouseleave', () => {
-            btn.style.transform = '';
-        });
-    });
-}
+      const { offset, idx } = target;
+      const item = REEL_ITEMS[idx];
+      const recycled = slot.itemIndex !== idx;
 
-// --- Part 2.2: Custom cursor glow (desktop only) ---
-const cursorGlow = document.querySelector('.cursor-glow');
-if (cursorGlow && !window.matchMedia('(pointer: coarse)').matches) {
-    let cx = 0, cy = 0, tx = 0, ty = 0;
-    document.addEventListener('mousemove', (e) => {
-        tx = e.clientX;
-        ty = e.clientY;
-    });
-    const animateCursor = () => {
-        cx += (tx - cx) * 0.12;
-        cy += (ty - cy) * 0.12;
-        cursorGlow.style.left = cx + 'px';
-        cursorGlow.style.top  = cy + 'px';
-        requestAnimationFrame(animateCursor);
-    };
-    animateCursor();
-}
-
-// --- Part 3.2: Skill bars animate width on scroll ---
-const skillBars = document.querySelectorAll('.skill-progress');
-if (skillBars.length) {
-    const skillObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                const targetWidth = bar.style.width;
-                bar.style.width = '0%';
-                void bar.offsetWidth; // force reflow
-                bar.style.width = targetWidth;
-                skillObserver.unobserve(bar);
-            }
-        });
-    }, { threshold: 0.3 });
-    skillBars.forEach(bar => skillObserver.observe(bar));
-}
-
-// --- Part 4.1: 3D tilt on portfolio cards (desktop only) ---
-const tiltCards = document.querySelectorAll('.portfolio-card');
-
-if (!window.matchMedia('(pointer: coarse)').matches) {
-    tiltCards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width;
-            const y = (e.clientY - rect.top)  / rect.height;
-            const rotateX = (y - 0.5) * -8;
-            const rotateY = (x - 0.5) *  8;
-            card.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-        });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = '';
-        });
-    });
-}
-
-// --- Part 5: Stat number counter animation ---
-const statNumbers = document.querySelectorAll('.stat-number');
-
-const animateCounter = (el) => {
-    const text = el.textContent.trim();
-    const hasPlus = text.includes('+');
-    const hasM    = text.includes('M');
-    const numericPart = parseInt(text.replace(/\D/g, ''), 10);
-    if (isNaN(numericPart)) return;
-
-    let current = 0;
-    const duration  = 1500;
-    const startTime = performance.now();
-
-    const step = (now) => {
-        const elapsed  = now - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased    = 1 - Math.pow(1 - progress, 4);
-        current = Math.floor(eased * numericPart);
-
-        let suffix = '';
-        if (hasM)         suffix = 'M+';
-        else if (hasPlus) suffix = '+';
-
-        el.textContent = current + suffix;
-        if (progress < 1) {
-            requestAnimationFrame(step);
-        } else {
-            el.textContent = numericPart + suffix;
+      if (recycled) {
+        if (!instant) {
+          slot.el.classList.add('is-instant');
         }
-    };
-    requestAnimationFrame(step);
-};
+        slot.itemIndex = idx;
+        slot.el.dataset.itemIndex = String(idx);
+        applyImageSources(slot.img, item.key, idx === 0);
+        slot.img.alt = item.isPortrait
+          ? 'Portrait of Mohammed Alewi'
+          : `${item.title} — ${item.client}`;
+      }
 
-if (statNumbers.length) {
-    const statObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animateCounter(entry.target);
-                statObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    statNumbers.forEach(num => statObserver.observe(num));
-}
+      slot.el.dataset.offset = String(offset);
+      slot.el.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
 
-// --- Part 8: Footer entrance ---
-const footer = document.querySelector('footer');
-if (footer) {
-    const footerObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                footer.classList.add('visible');
-                footerObserver.unobserve(footer);
-            }
+      const { transform, opacity, zIndex } = getCardTransform(offset, isDesktop, dragFrac);
+      slot.el.style.zIndex = String(zIndex);
+      slot.el.style.opacity = String(opacity);
+      slot.el.style.transform = transform;
+
+      if (recycled && !instant) {
+        // Force reflow so the instant teleport applies before re-enabling transition
+        void slot.el.offsetWidth;
+        slot.el.classList.remove('is-instant');
+      }
+
+      if (prefersReducedMotion || instant) {
+        slot.el.classList.add('is-instant');
+      } else if (!recycled) {
+        slot.el.classList.remove('is-instant');
+      }
+    });
+
+    if (dragFrac === 0) {
+      updateStageMeta();
+    }
+  }
+
+  function updateStageMeta() {
+    const item = REEL_ITEMS[currentIndex];
+    const isDesktop = desktopQuery.matches;
+
+    let nextTheme = 'cream';
+    if (!item.isPortrait) {
+      nextTheme = item.isDark ? 'cream' : THEMES[themeStep % THEMES.length];
+    }
+    stageEl.dataset.theme = nextTheme;
+    if (themeMeta) {
+      themeMeta.setAttribute('content', THEME_HEX[nextTheme]);
+    }
+
+    if (item.isPortrait) {
+      stageEl.classList.remove('is-video-active');
+      wordTopEl.textContent = 'Mohammed';
+      wordBottomEl.textContent = 'Alewi';
+      reelCaptionEl.textContent = item.title;
+      reelMainBtn.hidden = false;
+      watchLink.hidden = true;
+    } else {
+      stageEl.classList.add('is-video-active');
+      if (isDesktop) {
+        wordTopEl.textContent = 'Mohammed';
+        wordBottomEl.textContent = 'Alewi';
+      } else {
+        wordTopEl.textContent = item.shortName;
+        wordBottomEl.textContent = '';
+      }
+      reelCaptionEl.textContent = item.client ? `${item.title} — ${item.client}` : item.title;
+      reelMainBtn.hidden = true;
+      watchLink.hidden = false;
+      watchLink.href = item.url;
+    }
+  }
+
+  function goTo(newIndex, direction = 1) {
+    const nextIdx = wrapIndex(newIndex);
+    if (nextIdx === currentIndex) return;
+
+    currentIndex = nextIdx;
+    if (REEL_ITEMS[currentIndex].isPortrait) {
+      themeStep = 0;
+    } else {
+      themeStep = (themeStep + (direction >= 0 ? 1 : 2)) % THEMES.length;
+    }
+
+    renderReel(prefersReducedMotion);
+    prefetchNeighbors(currentIndex);
+  }
+
+  // Opening animation: turns in from the side once and stops on the portrait (<900ms)
+  function playOpeningSpin() {
+    if (prefersReducedMotion) return;
+    reelTrack.style.transition = 'none';
+    reelTrack.style.transform = 'translate3d(72px, 0, -40px) rotateY(-20deg)';
+    void reelTrack.offsetWidth;
+    reelTrack.style.transition = 'transform 760ms cubic-bezier(0.22, 1.1, 0.36, 1)';
+    reelTrack.style.transform = 'translate3d(0, 0, 0) rotateY(0deg)';
+  }
+
+  // Controls
+  reelMainBtn.addEventListener('click', () => goTo(currentIndex + 1, 1));
+  reelPrevBtn.addEventListener('click', () => goTo(currentIndex - 1, -1));
+  reelNextBtn.addEventListener('click', () => goTo(currentIndex + 1, 1));
+
+  reelViewport.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(currentIndex + 1, 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(currentIndex - 1, -1);
+    }
+  });
+
+  // Live touch & mouse horizontal scrolling/dragging (never blocks vertical page scroll)
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragDeltaX = 0;
+  let dragMode = null; // null | 'horizontal' | 'vertical'
+  let justDragged = false;
+  let wheelLockUntil = 0;
+
+  function startDrag(x, y) {
+    dragStartX = x;
+    dragStartY = y;
+    dragDeltaX = 0;
+    dragMode = null;
+  }
+
+  function moveDrag(x, y) {
+    const dx = x - dragStartX;
+    const dy = y - dragStartY;
+
+    if (dragMode === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        dragMode = 'horizontal';
+        reelTrack.classList.add('is-dragging');
+      } else {
+        dragMode = 'vertical';
+        return;
+      }
+    }
+
+    if (dragMode !== 'horizontal') return;
+    dragDeltaX = dx;
+    const stepPx = desktopQuery.matches ? 182 : 172;
+    const frac = Math.max(-0.9, Math.min(0.9, dx / stepPx));
+    renderReel(true, frac);
+  }
+
+  function endDrag() {
+    if (dragMode !== 'horizontal') {
+      dragMode = null;
+      return;
+    }
+
+    reelTrack.classList.remove('is-dragging');
+    const threshold = 28;
+    const dx = dragDeltaX;
+    dragMode = null;
+    dragDeltaX = 0;
+
+    if (Math.abs(dx) >= threshold) {
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 120);
+      goTo(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    } else {
+      renderReel(prefersReducedMotion, 0);
+    }
+  }
+
+  reelViewport.addEventListener('touchstart', (e) => {
+    if (e.target.closest('button, a') || e.touches.length !== 1) return;
+    startDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  reelViewport.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1) return;
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  reelViewport.addEventListener('touchend', endDrag, { passive: true });
+  reelViewport.addEventListener('touchcancel', endDrag, { passive: true });
+
+  reelViewport.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.target.closest('button, a')) return;
+    startDrag(e.clientX, e.clientY);
+    reelViewport.setPointerCapture(e.pointerId);
+  });
+
+  reelViewport.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || (e.buttons & 1) === 0) return;
+    moveDrag(e.clientX, e.clientY);
+  });
+
+  reelViewport.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch') return;
+    endDrag();
+  });
+
+  reelViewport.addEventListener('pointercancel', (e) => {
+    if (e.pointerType === 'touch') return;
+    endDrag();
+  });
+
+  reelViewport.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
+    const now = Date.now();
+    if (now < wheelLockUntil) return;
+    wheelLockUntil = now + 320;
+    goTo(currentIndex + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
+  }, { passive: true });
+
+  desktopQuery.addEventListener('change', () => {
+    buildPool();
+    renderReel(true);
+  });
+
+  // =========================================================
+  // MOBILE MENU DRAWER
+  // =========================================================
+
+  function setDrawerOpen(open) {
+    mobileDrawer.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      menuClose.focus();
+    } else {
+      menuToggle.focus();
+    }
+  }
+
+  menuToggle.addEventListener('click', () => setDrawerOpen(true));
+  menuClose.addEventListener('click', () => setDrawerOpen(false));
+  mobileDrawer.querySelectorAll('.drawer-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileDrawer.hidden = true;
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !mobileDrawer.hidden) {
+      setDrawerOpen(false);
+    }
+  });
+
+  // =========================================================
+  // ALL 21 VIDEOS GRID + FILTERS
+  // =========================================================
+
+  let gridBuilt = false;
+
+  function buildGrid() {
+    if (gridBuilt) return;
+    gridBuilt = true;
+
+    const videos = REEL_ITEMS.filter((item) => !item.isPortrait);
+    const frag = document.createDocumentFragment();
+
+    videos.forEach((v) => {
+      const card = document.createElement('a');
+      card.className = 'grid-card';
+      card.href = v.url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      card.dataset.category = v.category;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'grid-thumb-wrap';
+
+      const img = document.createElement('img');
+      img.src = `assets/webp/${v.key}-240.webp`;
+      img.srcset = `assets/webp/${v.key}-240.webp 240w, assets/webp/${v.key}-400.webp 400w`;
+      img.sizes = '(max-width: 767px) 45vw, 240px';
+      img.width = 240;
+      img.height = 427;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = `${v.title} — ${v.client}`;
+      wrap.appendChild(img);
+
+      const meta = document.createElement('div');
+      meta.className = 'grid-meta';
+
+      const title = document.createElement('span');
+      title.className = 'grid-title';
+      title.textContent = v.title;
+
+      const client = document.createElement('span');
+      client.className = 'grid-client';
+      client.textContent = v.client;
+
+      meta.append(title, client);
+      card.append(wrap, meta);
+      frag.appendChild(card);
+    });
+
+    videosGrid.appendChild(frag);
+  }
+
+  filterPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const filter = pill.dataset.filter;
+      filterPills.forEach((p) => {
+        const active = p === pill;
+        p.classList.toggle('is-selected', active);
+        p.setAttribute('aria-selected', String(active));
+      });
+
+      videosGrid.querySelectorAll('.grid-card').forEach((card) => {
+        card.hidden = filter !== 'all' && card.dataset.category !== filter;
+      });
+    });
+  });
+
+  // =========================================================
+  // SERVICES (6 stacked strips, first open)
+  // =========================================================
+
+  function buildServices() {
+    const frag = document.createDocumentFragment();
+
+    SERVICES.forEach((srv, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `service-strip${idx === 0 ? ' is-open' : ''}`;
+      btn.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
+
+      const inner = document.createElement('span');
+      inner.className = 'service-strip-inner';
+
+      const name = document.createElement('span');
+      name.className = 'service-name';
+      name.textContent = srv.name;
+
+      const desc = document.createElement('span');
+      desc.className = 'service-desc';
+      desc.textContent = srv.desc;
+
+      const covers = document.createElement('span');
+      covers.className = 'service-covers';
+      covers.setAttribute('aria-hidden', 'true');
+
+      srv.covers.forEach((key) => {
+        const pop = document.createElement('span');
+        pop.className = 'service-pop-card';
+        const img = document.createElement('img');
+        img.src = `assets/webp/${key}-240.webp`;
+        img.width = 240;
+        img.height = 427;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = '';
+        pop.appendChild(img);
+        covers.appendChild(pop);
+      });
+
+      inner.append(name, desc, covers);
+      btn.appendChild(inner);
+
+      btn.addEventListener('click', () => {
+        servicesList.querySelectorAll('.service-strip').forEach((strip) => {
+          const isThis = strip === btn;
+          strip.classList.toggle('is-open', isThis);
+          strip.setAttribute('aria-expanded', isThis ? 'true' : 'false');
         });
-    }, { threshold: 0.2 });
-    footerObserver.observe(footer);
-}
-});
+      });
+
+      frag.appendChild(btn);
+    });
+
+    servicesList.appendChild(frag);
+  }
+
+  // =========================================================
+  // BRANDS (running paragraph with inline rounded squares)
+  // =========================================================
+
+  function buildBrands() {
+    const frag = document.createDocumentFragment();
+
+    BRANDS.forEach((brand, idx) => {
+      const link = document.createElement('a');
+      link.className = 'brand-link';
+      link.href = brand.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+
+      const [firstWord, ...restWords] = brand.name.split(' ');
+      const lead = document.createElement('span');
+      lead.className = 'brand-lead';
+
+      const img = document.createElement('img');
+      img.className = 'brand-square';
+      img.src = `assets/webp/${brand.cover}-240.webp`;
+      img.width = 96;
+      img.height = 96;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+
+      lead.append(img, document.createTextNode(firstWord));
+      link.appendChild(lead);
+
+      if (restWords.length > 0) {
+        link.appendChild(document.createTextNode(` ${restWords.join(' ')}`));
+      }
+
+      frag.appendChild(link);
+
+      const sep = document.createElement('span');
+      sep.className = 'brand-comma';
+      sep.textContent = idx < BRANDS.length - 1 ? ', ' : '.';
+      frag.appendChild(sep);
+    });
+
+    brandsParagraph.appendChild(frag);
+  }
+
+  // =========================================================
+  // INIT
+  // =========================================================
+
+  buildPool();
+  renderReel(true);
+  prefetchNeighbors(0);
+  playOpeningSpin();
+  buildServices();
+  buildGrid();
+  buildBrands();
+})();

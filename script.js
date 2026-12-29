@@ -26,7 +26,7 @@
       shortName: 'Madiga',
       title: 'Eat Healthy. Feel Great. Relax in Comfort.',
       client: 'Madiga Cafe',
-      clientId: '',
+      clientId: 'madiga-cafe',
       category: 'cafes',
       url: 'https://vt.tiktok.com/ZSXDvSJfA/',
       isDark: false
@@ -124,8 +124,8 @@
       key: 'ZSmYVKx3j',
       shortName: 'Skills',
       title: 'Highlight Reel 1',
-      client: 'Football',
-      clientId: '',
+      client: 'College Adama Academy',
+      clientId: 'college-adama-academy',
       category: 'football',
       url: 'https://vt.tiktok.com/ZSmYVKx3j/',
       isDark: true
@@ -135,8 +135,8 @@
       key: 'ZSmYqJ3sB',
       shortName: 'Match',
       title: 'Match Summary',
-      client: 'Football',
-      clientId: '',
+      client: 'College Adama Academy',
+      clientId: 'college-adama-academy',
       category: 'football',
       url: 'https://vt.tiktok.com/ZSmYqJ3sB/',
       isDark: false
@@ -307,16 +307,14 @@
     { id: 'wabi-tutors', name: 'Wabi Tutors', url: 'https://www.tiktok.com/@wabi.tutors', cover: 'ZSmYq8Fhv' },
     { id: 'college-adama-academy', name: 'College Adama Academy', url: 'https://www.tiktok.com/@collegeadama_academy', cover: 'ZSmYqJ3sB' },
     { id: 'embroidery-trading', name: 'Embroidery Trading', url: 'https://www.tiktok.com/@embroidery.trading', cover: 'ZSmYqBh9S' },
-    { id: 'nesbir-trading', name: 'Nesbir Trading', url: 'https://vt.tiktok.com/ZSCkGrwpT/', cover: 'ZSCkGrwpT' }
+    { id: 'nesbir-trading', name: 'Nesbir Trading', url: 'https://vt.tiktok.com/ZSCkGrwpT/', cover: 'ZSCkGrwpT' },
+    { id: 'madiga-cafe', name: 'Madiga Cafe', url: 'https://vt.tiktok.com/ZSXDvSJfA/', cover: 'ZSXDvSJfA' }
   ];
 
-  const CATEGORIES = [
-    { id: 'products', label: 'Products' },
-    { id: 'fashion', label: 'Fashion' },
-    { id: 'football', label: 'Football' },
-    { id: 'cafes', label: 'Cafes' },
-    { id: 'gardens', label: 'Gardens' },
-    { id: 'community', label: 'Community' }
+  const VIDEO_PARTS = [
+    { id: 'products', label: 'Products', categories: ['products'] },
+    { id: 'fashion-cafes', label: 'Fashion & cafes', categories: ['fashion', 'cafes'] },
+    { id: 'community-outdoors', label: 'Community & outdoors', categories: ['football', 'gardens', 'community'] }
   ];
 
   const CHAT_REPLIES = [
@@ -328,8 +326,9 @@
     { label: 'Something else', text: "Hi Mohammed, I'd like to talk about a video." }
   ];
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
+  const isReducedMotion = () => reducedMotionQuery.matches;
 
   const stageEl = document.getElementById('videos');
   const wordTopEl = document.getElementById('hero-word-top');
@@ -374,92 +373,166 @@
   // HELPERS
   // =========================================================
 
-  function wrapIndex(i) {
-    const len = REEL_ITEMS.length;
+  function wrapIndexFor(i, len) {
     return ((i % len) + len) % len;
   }
 
-  function applyImageSources(img, key, isHighPriority) {
+  function applyImageSources(img, key, { eager = false, highPriority = false, sizes = '(max-width: 767px) 236px, 262px' } = {}) {
     const src240 = `assets/webp/${key}-240.webp`;
     const src400 = `assets/webp/${key}-400.webp`;
     const src540 = `assets/webp/${key}-540.webp`;
 
     img.src = src400;
     img.srcset = `${src240} 240w, ${src400} 400w, ${src540} 540w`;
-    img.sizes = '(max-width: 767px) 236px, 262px';
+    img.sizes = sizes;
     img.width = 400;
     img.height = 711;
     img.decoding = 'async';
-    if (isHighPriority) {
+    img.loading = eager ? 'eager' : 'lazy';
+    if (highPriority) {
       img.setAttribute('fetchpriority', 'high');
     } else {
       img.removeAttribute('fetchpriority');
     }
   }
 
-  function prefetchNeighbors(centerIdx) {
-    [-1, 1, -2, 2].forEach((offset) => {
-      const item = REEL_ITEMS[wrapIndex(centerIdx + offset)];
-      const preloadImg = new Image();
-      preloadImg.src = `assets/webp/${item.key}-400.webp`;
-    });
+  const prefetchedKeys = new Set();
+
+  function prefetchCover(key) {
+    if (!key || prefetchedKeys.has(key)) return;
+    prefetchedKeys.add(key);
+    const preloadImg = new Image();
+    preloadImg.decoding = 'async';
+    preloadImg.src = `assets/webp/${key}-400.webp`;
   }
 
   // =========================================================
-  // 3D REEL (DOM Pool: 5 on phones, 9 on desktop)
+  // SHARED 3D REEL CAROUSEL (used by Hero + 3 Video Parts)
   // =========================================================
 
-  let currentIndex = 0;
-  let themeStep = 0;
-  let pool = [];
+  function createReelCarousel({
+    items,
+    viewport,
+    track,
+    prevBtn,
+    nextBtn,
+    poolSizeDesktop = 9,
+    poolSizePhone = 5,
+    visibleDesktop = 7,
+    visiblePhone = 3,
+    stepDesktop = 182,
+    stepPhone = 172,
+    scaleDesktop = 1.06,
+    scalePhone = 1.02,
+    scaleDrop = 0.08,
+    minScaleDesktop = 0.76,
+    minScalePhone = 0.78,
+    sizes = '(max-width: 767px) 236px, 262px',
+    deferInitialLoad = false,
+    highPriorityFirst = false,
+    onCenterClick = null,
+    onChange = null,
+    getHighlightInfo = null
+  }) {
+    let currentIndex = 0;
+    let pool = [];
+    let isActivated = !deferInitialLoad;
 
-  function getPoolSize() {
-    return desktopQuery.matches ? 9 : 5;
-  }
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragDeltaX = 0;
+    let dragMode = null; // null | 'horizontal' | 'vertical'
+    let justDragged = false;
+    let wheelLockUntil = 0;
 
-  function buildPool() {
-    const size = getPoolSize();
-    reelTrack.innerHTML = '';
-    pool = [];
-
-    for (let i = 0; i < size; i++) {
-      const card = document.createElement('div');
-      card.className = 'reel-card';
-      card.setAttribute('role', 'group');
-
-      const img = document.createElement('img');
-      card.appendChild(img);
-
-      card.addEventListener('click', () => {
-        if (justDragged) return;
-        const idx = Number(card.dataset.itemIndex);
-        if (idx === currentIndex) {
-          const item = REEL_ITEMS[idx];
-          if (!item.isPortrait && item.url) {
-            window.open(item.url, '_blank', 'noopener,noreferrer');
-          } else {
-            goTo(currentIndex + 1, 1);
-          }
-        } else {
-          const delta = Number(card.dataset.offset);
-          goTo(currentIndex + delta, delta >= 0 ? 1 : -1);
-        }
-      });
-
-      reelTrack.appendChild(card);
-      pool.push({ el: card, img, itemIndex: -1 });
+    function getPoolSize() {
+      const desired = desktopQuery.matches ? poolSizeDesktop : poolSizePhone;
+      const clamped = Math.min(desired, items.length);
+      return clamped % 2 === 0 ? Math.max(1, clamped - 1) : clamped;
     }
-  }
 
-  function getCardTransform(offset, isDesktop, dragFrac = 0) {
-    const shifted = offset + dragFrac;
-    const abs = Math.abs(shifted);
-    if (isDesktop) {
-      const x = shifted * 182;
-      const z = abs < 0.5 ? 64 - abs * 40 : -abs * 95;
-      const ry = shifted * -14;
-      const scale = Math.max(0.76, 1.06 - abs * 0.08);
-      const opacity = abs <= 3.3 ? 1 : 0;
+    function getVisibleHalf() {
+      const maxVis = Math.min(desktopQuery.matches ? visibleDesktop : visiblePhone, items.length);
+      return Math.floor((maxVis - 1) / 2);
+    }
+
+    function prefetchNeighbors(centerIdx) {
+      if (!isActivated) return;
+      const half = getVisibleHalf();
+      for (let d = 1; d <= half + 1; d++) {
+        prefetchCover(items[wrapIndexFor(centerIdx + d, items.length)].key);
+        prefetchCover(items[wrapIndexFor(centerIdx - d, items.length)].key);
+      }
+    }
+
+    function buildPool() {
+      const size = getPoolSize();
+      track.innerHTML = '';
+      pool = [];
+
+      for (let i = 0; i < size; i++) {
+        const card = document.createElement('div');
+        card.className = 'reel-card';
+        card.setAttribute('role', 'group');
+        card.tabIndex = -1;
+
+        const img = document.createElement('img');
+        card.appendChild(img);
+
+        const badge = document.createElement('span');
+        badge.className = 'reel-card-badge';
+        badge.setAttribute('aria-hidden', 'true');
+        card.appendChild(badge);
+
+        card.addEventListener('click', () => {
+          if (justDragged || card.classList.contains('is-hidden')) return;
+          const idx = Number(card.dataset.itemIndex);
+          if (idx === currentIndex) {
+            if (onCenterClick) {
+              onCenterClick(items[idx], idx, api);
+            } else {
+              const item = items[idx];
+              if (!item.isPortrait && item.url) {
+                window.open(item.url, '_blank', 'noopener,noreferrer');
+              } else {
+                api.goTo(currentIndex + 1, 1);
+              }
+            }
+          } else {
+            const delta = Number(card.dataset.offset);
+            api.goTo(currentIndex + delta, delta >= 0 ? 1 : -1);
+          }
+        });
+
+        track.appendChild(card);
+        pool.push({ el: card, img, badge, itemIndex: -1 });
+      }
+    }
+
+    function getCardTransform(offset, isDesktop, dragFrac = 0) {
+      const shifted = offset + dragFrac;
+      const abs = Math.abs(shifted);
+      const visHalf = getVisibleHalf();
+
+      if (isDesktop) {
+        const x = shifted * stepDesktop;
+        const z = abs < 0.5 ? 64 - abs * 40 : -abs * 95;
+        const ry = shifted * -14;
+        const scale = Math.max(minScaleDesktop, scaleDesktop - abs * scaleDrop);
+        const opacity = abs <= visHalf + 0.3 ? 1 : 0;
+        const zIndex = Math.round(20 - abs);
+        return {
+          transform: `translate3d(${x}px, 0, ${z}px) rotateY(${ry}deg) scale(${scale})`,
+          opacity,
+          zIndex
+        };
+      }
+
+      const x = shifted * stepPhone;
+      const z = abs < 0.5 ? 40 - abs * 40 : -abs * 115;
+      const ry = shifted * -18;
+      const scale = Math.max(minScalePhone, scalePhone - abs * scaleDrop);
+      const opacity = abs <= visHalf + 0.45 ? 1 : 0;
       const zIndex = Math.round(20 - abs);
       return {
         transform: `translate3d(${x}px, 0, ${z}px) rotateY(${ry}deg) scale(${scale})`,
@@ -468,80 +541,249 @@
       };
     }
 
-    const x = shifted * 172;
-    const z = abs < 0.5 ? 40 - abs * 40 : -abs * 115;
-    const ry = shifted * -18;
-    const scale = Math.max(0.78, 1.02 - abs * 0.08);
-    const opacity = abs <= 1.45 ? 1 : 0;
-    const zIndex = Math.round(20 - abs);
-    return {
-      transform: `translate3d(${x}px, 0, ${z}px) rotateY(${ry}deg) scale(${scale})`,
-      opacity,
-      zIndex
-    };
-  }
-
-  function renderReel(instant = false, dragFrac = 0) {
-    const isDesktop = desktopQuery.matches;
-    const half = Math.floor(pool.length / 2);
-
-    // Assign each pool slot to an offset [-half .. +half] based on itemIndex mod pool.length
-    // so existing DOM nodes keep their identity when shifting by 1.
-    const assignments = new Map();
-    for (let offset = -half; offset <= half; offset++) {
-      const idx = wrapIndex(currentIndex + offset);
-      const slotIndex = ((currentIndex + offset) % pool.length + pool.length) % pool.length;
-      assignments.set(slotIndex, { offset, idx });
+    function applyHighlightToSlot(slot, item) {
+      const info = getHighlightInfo ? getHighlightInfo(item) : null;
+      const isMatch = Boolean(info);
+      slot.el.classList.toggle('is-highlighted', isMatch);
+      slot.badge.textContent = isMatch ? info : '';
     }
 
-    pool.forEach((slot, sIdx) => {
-      const target = assignments.get(sIdx);
-      if (!target) return;
+    function render(instant = false, dragFrac = 0) {
+      const isDesktop = desktopQuery.matches;
+      const half = Math.floor(pool.length / 2);
+      const visHalf = getVisibleHalf();
+      const reduce = isReducedMotion();
 
-      const { offset, idx } = target;
-      const item = REEL_ITEMS[idx];
-      const recycled = slot.itemIndex !== idx;
+      const assignments = new Map();
+      for (let offset = -half; offset <= half; offset++) {
+        const idx = wrapIndexFor(currentIndex + offset, items.length);
+        const slotIndex = ((currentIndex + offset) % pool.length + pool.length) % pool.length;
+        assignments.set(slotIndex, { offset, idx });
+      }
 
-      if (recycled) {
-        if (!instant) {
-          slot.el.classList.add('is-instant');
+      pool.forEach((slot, sIdx) => {
+        const target = assignments.get(sIdx);
+        if (!target) return;
+
+        const { offset, idx } = target;
+        const item = items[idx];
+        const isVisible = Math.abs(offset) <= visHalf;
+        const isNear = Math.abs(offset) <= Math.max(1, visHalf);
+        const recycled = slot.itemIndex !== idx;
+
+        if (recycled) {
+          if (!instant && !reduce) {
+            slot.el.classList.add('is-instant');
+          }
+          slot.itemIndex = idx;
+          slot.el.dataset.itemIndex = String(idx);
+          applyImageSources(slot.img, item.key, {
+            eager: isActivated && isNear,
+            highPriority: highPriorityFirst && idx === 0,
+            sizes
+          });
+          slot.img.alt = item.isPortrait
+            ? 'Portrait of Mohammed Alewi'
+            : `${item.title} — ${item.client}`;
+        } else if (isActivated && isNear && slot.img.loading === 'lazy') {
+          slot.img.loading = 'eager';
         }
-        slot.itemIndex = idx;
-        slot.el.dataset.itemIndex = String(idx);
-        applyImageSources(slot.img, item.key, idx === 0);
-        slot.img.alt = item.isPortrait
-          ? 'Portrait of Mohammed Alewi'
-          : `${item.title} — ${item.client}`;
+
+        applyHighlightToSlot(slot, item);
+
+        slot.el.dataset.offset = String(offset);
+        slot.el.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
+        slot.el.classList.toggle('is-hidden', !isVisible);
+        slot.el.classList.toggle('is-center', offset === 0);
+        slot.el.inert = !isVisible;
+        slot.el.tabIndex = -1;
+
+        const { transform, opacity, zIndex } = getCardTransform(offset, isDesktop, dragFrac);
+        slot.el.style.zIndex = String(zIndex);
+        slot.el.style.opacity = String(opacity);
+        slot.el.style.transform = transform;
+
+        if (recycled && !instant && !reduce) {
+          void slot.el.offsetWidth;
+          slot.el.classList.remove('is-instant');
+        }
+
+        if (reduce || instant) {
+          slot.el.classList.add('is-instant');
+        } else if (!recycled) {
+          slot.el.classList.remove('is-instant');
+        }
+      });
+
+      if (dragFrac === 0 && onChange) {
+        onChange(items[currentIndex], currentIndex);
+      }
+    }
+
+    function startDrag(x, y) {
+      dragStartX = x;
+      dragStartY = y;
+      dragDeltaX = 0;
+      dragMode = null;
+    }
+
+    function moveDrag(x, y) {
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
+
+      if (dragMode === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          dragMode = 'horizontal';
+          track.classList.add('is-dragging');
+        } else {
+          dragMode = 'vertical';
+          return;
+        }
       }
 
-      slot.el.dataset.offset = String(offset);
-      slot.el.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
+      if (dragMode !== 'horizontal') return;
+      dragDeltaX = dx;
+      const stepPx = desktopQuery.matches ? stepDesktop : stepPhone;
+      const frac = Math.max(-0.9, Math.min(0.9, dx / stepPx));
+      render(true, frac);
+    }
 
-      const { transform, opacity, zIndex } = getCardTransform(offset, isDesktop, dragFrac);
-      slot.el.style.zIndex = String(zIndex);
-      slot.el.style.opacity = String(opacity);
-      slot.el.style.transform = transform;
-
-      if (recycled && !instant) {
-        // Force reflow so the instant teleport applies before re-enabling transition
-        void slot.el.offsetWidth;
-        slot.el.classList.remove('is-instant');
+    function endDrag() {
+      if (dragMode !== 'horizontal') {
+        dragMode = null;
+        return;
       }
 
-      if (prefersReducedMotion || instant) {
-        slot.el.classList.add('is-instant');
-      } else if (!recycled) {
-        slot.el.classList.remove('is-instant');
+      track.classList.remove('is-dragging');
+      const threshold = 28;
+      const dx = dragDeltaX;
+      dragMode = null;
+      dragDeltaX = 0;
+
+      if (Math.abs(dx) >= threshold) {
+        justDragged = true;
+        setTimeout(() => { justDragged = false; }, 120);
+        api.goTo(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      } else {
+        render(isReducedMotion(), 0);
+      }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => api.goTo(currentIndex - 1, -1));
+    if (nextBtn) nextBtn.addEventListener('click', () => api.goTo(currentIndex + 1, 1));
+
+    viewport.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        api.goTo(currentIndex + 1, 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        api.goTo(currentIndex - 1, -1);
       }
     });
 
-    if (dragFrac === 0) {
-      updateStageMeta();
+    viewport.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button, a') || e.touches.length !== 1) return;
+      startDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', endDrag, { passive: true });
+    viewport.addEventListener('touchcancel', endDrag, { passive: true });
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.target.closest('button, a')) return;
+      startDrag(e.clientX, e.clientY);
+      viewport.setPointerCapture(e.pointerId);
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || (e.buttons & 1) === 0) return;
+      moveDrag(e.clientX, e.clientY);
+    });
+
+    viewport.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') return;
+      endDrag();
+    });
+
+    viewport.addEventListener('pointercancel', (e) => {
+      if (e.pointerType === 'touch') return;
+      endDrag();
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
+      const now = Date.now();
+      if (now < wheelLockUntil) return;
+      wheelLockUntil = now + 320;
+      api.goTo(currentIndex + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
+    }, { passive: true });
+
+    const api = {
+      getIndex: () => currentIndex,
+      getItems: () => items,
+      goTo(newIndex, direction = 1, forceInstant = false) {
+        const nextIdx = wrapIndexFor(newIndex, items.length);
+        if (nextIdx === currentIndex && !forceInstant) return false;
+        isActivated = true;
+        currentIndex = nextIdx;
+        render(isReducedMotion() || forceInstant);
+        prefetchNeighbors(currentIndex);
+        return true;
+      },
+      activate() {
+        if (isActivated) return;
+        isActivated = true;
+        pool.forEach((slot) => {
+          const offset = Math.abs(Number(slot.el.dataset.offset));
+          if (offset <= Math.max(1, getVisibleHalf())) {
+            slot.img.loading = 'eager';
+          }
+        });
+        prefetchNeighbors(currentIndex);
+      },
+      refreshHighlights() {
+        pool.forEach((slot) => {
+          if (slot.itemIndex >= 0) {
+            applyHighlightToSlot(slot, items[slot.itemIndex]);
+          }
+        });
+        if (onChange) {
+          onChange(items[currentIndex], currentIndex);
+        }
+      },
+      rebuild() {
+        buildPool();
+        render(true);
+      }
+    };
+
+    desktopQuery.addEventListener('change', () => {
+      api.rebuild();
+    });
+
+    buildPool();
+    render(true);
+    if (isActivated) {
+      prefetchNeighbors(0);
     }
+
+    return api;
   }
 
-  function updateStageMeta() {
-    const item = REEL_ITEMS[currentIndex];
+  // =========================================================
+  // HERO REEL
+  // =========================================================
+
+  let themeStep = 0;
+
+  function updateStageMeta(item) {
     const isDesktop = desktopQuery.matches;
 
     let nextTheme = 'cream';
@@ -576,24 +818,39 @@
     }
   }
 
-  function goTo(newIndex, direction = 1) {
-    const nextIdx = wrapIndex(newIndex);
-    if (nextIdx === currentIndex) return;
+  let lastHeroIdx = 0;
 
-    currentIndex = nextIdx;
-    if (REEL_ITEMS[currentIndex].isPortrait) {
-      themeStep = 0;
-    } else {
-      themeStep = (themeStep + (direction >= 0 ? 1 : 2)) % THEMES.length;
+  const heroCarousel = createReelCarousel({
+    items: REEL_ITEMS,
+    viewport: reelViewport,
+    track: reelTrack,
+    prevBtn: reelPrevBtn,
+    nextBtn: reelNextBtn,
+    poolSizeDesktop: 9,
+    poolSizePhone: 5,
+    visibleDesktop: 7,
+    visiblePhone: 3,
+    stepDesktop: 182,
+    stepPhone: 172,
+    highPriorityFirst: true,
+    deferInitialLoad: false,
+    onChange: (item, idx) => {
+      if (item.isPortrait) {
+        themeStep = 0;
+      } else if (idx !== lastHeroIdx) {
+        const len = REEL_ITEMS.length;
+        const fwd = wrapIndexFor(idx - lastHeroIdx, len);
+        const dir = fwd <= len / 2 ? 1 : -1;
+        themeStep = (themeStep + (dir >= 0 ? 1 : 2)) % THEMES.length;
+      }
+      lastHeroIdx = idx;
+      updateStageMeta(item);
     }
-
-    renderReel(prefersReducedMotion);
-    prefetchNeighbors(currentIndex);
-  }
+  });
 
   // Opening animation: turns in from the side once and stops on the portrait (<900ms)
   function playOpeningSpin() {
-    if (prefersReducedMotion) return;
+    if (isReducedMotion()) return;
     reelTrack.style.transition = 'none';
     reelTrack.style.transform = 'translate3d(72px, 0, -40px) rotateY(-20deg)';
     void reelTrack.offsetWidth;
@@ -601,125 +858,7 @@
     reelTrack.style.transform = 'translate3d(0, 0, 0) rotateY(0deg)';
   }
 
-  // Controls
-  reelMainBtn.addEventListener('click', () => goTo(currentIndex + 1, 1));
-  reelPrevBtn.addEventListener('click', () => goTo(currentIndex - 1, -1));
-  reelNextBtn.addEventListener('click', () => goTo(currentIndex + 1, 1));
-
-  reelViewport.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      goTo(currentIndex + 1, 1);
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      goTo(currentIndex - 1, -1);
-    }
-  });
-
-  // Live touch & mouse horizontal scrolling/dragging (never blocks vertical page scroll)
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let dragDeltaX = 0;
-  let dragMode = null; // null | 'horizontal' | 'vertical'
-  let justDragged = false;
-  let wheelLockUntil = 0;
-
-  function startDrag(x, y) {
-    dragStartX = x;
-    dragStartY = y;
-    dragDeltaX = 0;
-    dragMode = null;
-  }
-
-  function moveDrag(x, y) {
-    const dx = x - dragStartX;
-    const dy = y - dragStartY;
-
-    if (dragMode === null) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        dragMode = 'horizontal';
-        reelTrack.classList.add('is-dragging');
-      } else {
-        dragMode = 'vertical';
-        return;
-      }
-    }
-
-    if (dragMode !== 'horizontal') return;
-    dragDeltaX = dx;
-    const stepPx = desktopQuery.matches ? 182 : 172;
-    const frac = Math.max(-0.9, Math.min(0.9, dx / stepPx));
-    renderReel(true, frac);
-  }
-
-  function endDrag() {
-    if (dragMode !== 'horizontal') {
-      dragMode = null;
-      return;
-    }
-
-    reelTrack.classList.remove('is-dragging');
-    const threshold = 28;
-    const dx = dragDeltaX;
-    dragMode = null;
-    dragDeltaX = 0;
-
-    if (Math.abs(dx) >= threshold) {
-      justDragged = true;
-      setTimeout(() => { justDragged = false; }, 120);
-      goTo(currentIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    } else {
-      renderReel(prefersReducedMotion, 0);
-    }
-  }
-
-  reelViewport.addEventListener('touchstart', (e) => {
-    if (e.target.closest('button, a') || e.touches.length !== 1) return;
-    startDrag(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-
-  reelViewport.addEventListener('touchmove', (e) => {
-    if (e.touches.length !== 1) return;
-    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-
-  reelViewport.addEventListener('touchend', endDrag, { passive: true });
-  reelViewport.addEventListener('touchcancel', endDrag, { passive: true });
-
-  reelViewport.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' || e.target.closest('button, a')) return;
-    startDrag(e.clientX, e.clientY);
-    reelViewport.setPointerCapture(e.pointerId);
-  });
-
-  reelViewport.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' || (e.buttons & 1) === 0) return;
-    moveDrag(e.clientX, e.clientY);
-  });
-
-  reelViewport.addEventListener('pointerup', (e) => {
-    if (e.pointerType === 'touch') return;
-    endDrag();
-  });
-
-  reelViewport.addEventListener('pointercancel', (e) => {
-    if (e.pointerType === 'touch') return;
-    endDrag();
-  });
-
-  reelViewport.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
-    const now = Date.now();
-    if (now < wheelLockUntil) return;
-    wheelLockUntil = now + 320;
-    goTo(currentIndex + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
-  }, { passive: true });
-
-  desktopQuery.addEventListener('change', () => {
-    buildPool();
-    renderReel(true);
-  });
+  reelMainBtn.addEventListener('click', () => heroCarousel.goTo(heroCarousel.getIndex() + 1, 1));
 
   // =========================================================
   // MOBILE MENU DRAWER
@@ -759,7 +898,6 @@
   function setClientHighlight(clientId, shouldScroll = false) {
     activeClientId = clientId;
     const brand = BRANDS.find((b) => b.id === clientId);
-    const matchingCards = [];
 
     document.querySelectorAll('.client-tile.is-interactive').forEach((btn) => {
       const isActive = clientId !== null && btn.dataset.clientId === clientId;
@@ -767,36 +905,28 @@
       btn.setAttribute('aria-pressed', String(isActive));
     });
 
-    document.querySelectorAll('.video-card').forEach((card) => {
-      const isMatch = clientId !== null && card.dataset.clientId === clientId;
-      card.classList.toggle('is-highlighted', isMatch);
-      const badge = card.querySelector('.video-match-badge');
-      if (badge) {
-        badge.textContent = isMatch && brand ? brand.name : '';
+    let matchCount = 0;
+    let firstMatch = null;
+
+    partControllers.forEach((ctrl) => {
+      const items = ctrl.carousel.getItems();
+      const idx = clientId ? items.findIndex((v) => v.clientId === clientId) : -1;
+      matchCount += clientId ? items.filter((v) => v.clientId === clientId).length : 0;
+      if (idx !== -1 && !firstMatch) {
+        firstMatch = { ctrl, idx };
       }
-      if (isMatch) {
-        matchingCards.push(card);
-      }
+      ctrl.carousel.refreshHighlights();
     });
 
-    if (clientId && brand && matchingCards.length > 0) {
-      const count = matchingCards.length;
-      activeClientStatus.textContent = `Showing ${count} ${count === 1 ? 'video' : 'videos'} for ${brand.name}`;
+    if (clientId && brand && matchCount > 0) {
+      activeClientStatus.textContent = `Showing ${matchCount} ${matchCount === 1 ? 'video' : 'videos'} for ${brand.name}`;
       activeClientBar.hidden = false;
 
-      if (shouldScroll) {
-        const firstCard = matchingCards[0];
-        const rowBlock = firstCard.closest('.category-row-block');
-        const scroller = firstCard.closest('.row-scroller');
-        const behavior = prefersReducedMotion ? 'auto' : 'smooth';
-
-        if (rowBlock) {
-          rowBlock.scrollIntoView({ behavior, block: 'start' });
-        }
-        if (scroller) {
-          const targetLeft = Math.max(0, firstCard.offsetLeft - scroller.offsetLeft - 4);
-          scroller.scrollTo({ left: targetLeft, behavior });
-        }
+      if (shouldScroll && firstMatch) {
+        firstMatch.ctrl.carousel.activate();
+        firstMatch.ctrl.carousel.goTo(firstMatch.idx, 1, isReducedMotion());
+        const behavior = isReducedMotion() ? 'auto' : 'smooth';
+        firstMatch.ctrl.el.scrollIntoView({ behavior, block: 'start' });
       }
     } else {
       activeClientStatus.textContent = '';
@@ -973,170 +1103,163 @@
   }
 
   // =========================================================
-  // SECTION 3: VIDEOS — ONE ROW PER CATEGORY
+  // SECTION 3: VIDEOS — THREE REEL CAROUSELS
   // =========================================================
 
-  const rowControllers = [];
+  const partControllers = [];
 
-  function updateAllRowArrows() {
-    rowControllers.forEach((ctrl) => ctrl.update());
-  }
-
-  function createRowBlock(cat, videos) {
-    const block = document.createElement('div');
-    block.className = 'category-row-block';
-    block.id = `row-${cat.id}`;
+  function createPartBlock(part, videos) {
+    const block = document.createElement('section');
+    block.className = 'video-part';
+    block.id = `part-${part.id}`;
+    block.setAttribute('aria-labelledby', `part-heading-${part.id}`);
 
     const header = document.createElement('div');
-    header.className = 'row-header';
+    header.className = 'part-header';
 
     const heading = document.createElement('h3');
     heading.className = 'row-heading';
-    heading.appendChild(document.createTextNode(cat.label));
+    heading.id = `part-heading-${part.id}`;
+    heading.appendChild(document.createTextNode(part.label));
 
     const countSpan = document.createElement('span');
     countSpan.className = 'row-count';
     countSpan.textContent = `(${videos.length})`;
     heading.appendChild(countSpan);
 
+    header.appendChild(heading);
+
+    const viewport = document.createElement('div');
+    viewport.className = 'reel-viewport part-viewport';
+    viewport.tabIndex = 0;
+    viewport.setAttribute('role', 'region');
+    viewport.setAttribute('aria-roledescription', 'carousel');
+    viewport.setAttribute('aria-label', `${part.label} videos`);
+
+    const tilt = document.createElement('div');
+    tilt.className = 'reel-tilt part-tilt';
+
+    const track = document.createElement('div');
+    track.className = 'reel-track part-track';
+    tilt.appendChild(track);
+
     const arrows = document.createElement('div');
-    arrows.className = 'row-arrows';
+    arrows.className = 'reel-arrows part-arrows';
 
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
-    prevBtn.className = 'row-arrow';
-    prevBtn.setAttribute('aria-label', `Scroll ${cat.label} left`);
+    prevBtn.className = 'reel-arrow part-arrow';
+    prevBtn.setAttribute('aria-label', `Previous ${part.label} video`);
     prevBtn.appendChild(createSvgIcon('M12.5 4.5L7 10L12.5 15.5', 'arrow-svg'));
 
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
-    nextBtn.className = 'row-arrow';
-    nextBtn.setAttribute('aria-label', `Scroll ${cat.label} right`);
+    nextBtn.className = 'reel-arrow part-arrow';
+    nextBtn.setAttribute('aria-label', `Next ${part.label} video`);
     nextBtn.appendChild(createSvgIcon('M7.5 4.5L13 10L7.5 15.5', 'arrow-svg'));
 
     arrows.append(prevBtn, nextBtn);
-    header.append(heading, arrows);
+    viewport.append(tilt, arrows);
 
-    const scroller = document.createElement('div');
-    scroller.className = 'row-scroller';
-    scroller.setAttribute('role', 'region');
-    scroller.setAttribute('aria-label', `${cat.label} videos`);
+    const footer = document.createElement('div');
+    footer.className = 'part-footer';
 
-    videos.forEach((v) => {
-      const card = document.createElement('a');
-      card.className = 'video-card';
-      card.href = v.url;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-      card.dataset.videoId = v.id;
-      card.dataset.clientId = v.clientId;
-      card.dataset.category = v.category;
+    const meta = document.createElement('div');
+    meta.className = 'part-meta';
+    meta.setAttribute('aria-live', 'polite');
 
-      const wrap = document.createElement('div');
-      wrap.className = 'video-thumb-wrap';
+    const titleEl = document.createElement('p');
+    titleEl.className = 'part-video-title';
 
-      const img = document.createElement('img');
-      img.src = `assets/webp/${v.key}-240.webp`;
-      img.srcset = `assets/webp/${v.key}-240.webp 240w, assets/webp/${v.key}-400.webp 400w`;
-      img.sizes = '(max-width: 767px) 60vw, 220px';
-      img.width = 240;
-      img.height = 427;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = `${v.title} — ${v.client}`;
-      wrap.appendChild(img);
+    const clientEl = document.createElement('p');
+    clientEl.className = 'part-video-client';
 
-      const meta = document.createElement('div');
-      meta.className = 'video-meta';
+    meta.append(titleEl, clientEl);
 
-      const title = document.createElement('span');
-      title.className = 'video-title';
-      title.textContent = v.title;
+    const watchBtn = document.createElement('a');
+    watchBtn.className = 'btn btn-main part-watch-btn';
+    watchBtn.target = '_blank';
+    watchBtn.rel = 'noopener noreferrer';
+    watchBtn.textContent = 'Watch on TikTok';
 
-      const client = document.createElement('span');
-      client.className = 'video-client';
-      client.textContent = v.client;
+    footer.append(meta, watchBtn);
+    block.append(header, viewport, footer);
 
-      const badge = document.createElement('span');
-      badge.className = 'video-match-badge';
-      badge.setAttribute('aria-hidden', 'true');
-
-      meta.append(title, client, badge);
-      card.append(wrap, meta);
-      scroller.appendChild(card);
+    const carousel = createReelCarousel({
+      items: videos,
+      viewport,
+      track,
+      prevBtn,
+      nextBtn,
+      poolSizeDesktop: 5,
+      poolSizePhone: 5,
+      visibleDesktop: 5,
+      visiblePhone: 3,
+      stepDesktop: 205,
+      stepPhone: 146,
+      scaleDesktop: 1.04,
+      scalePhone: 1.0,
+      scaleDrop: 0.12,
+      minScaleDesktop: 0.76,
+      minScalePhone: 0.76,
+      sizes: '(max-width: 767px) 204px, 240px',
+      deferInitialLoad: true,
+      getHighlightInfo: (item) => {
+        if (!activeClientId || item.clientId !== activeClientId) return null;
+        return item.client || 'Selected';
+      },
+      onChange: (item) => {
+        const isMatch = Boolean(activeClientId && item.clientId === activeClientId);
+        titleEl.textContent = item.title;
+        clientEl.textContent = item.client;
+        meta.classList.toggle('is-highlighted', isMatch);
+        watchBtn.href = item.url;
+        watchBtn.setAttribute('aria-label', `Watch ${item.title} by ${item.client} on TikTok`);
+      }
     });
 
-    function updateArrows() {
-      const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-      prevBtn.hidden = scroller.scrollLeft <= 2;
-      nextBtn.hidden = maxScroll <= 2 || scroller.scrollLeft >= maxScroll - 2;
-    }
-
-    prevBtn.addEventListener('click', () => {
-      scroller.scrollBy({
-        left: -Math.max(232, scroller.clientWidth * 0.75),
-        behavior: prefersReducedMotion ? 'auto' : 'smooth'
-      });
-    });
-
-    nextBtn.addEventListener('click', () => {
-      scroller.scrollBy({
-        left: Math.max(232, scroller.clientWidth * 0.75),
-        behavior: prefersReducedMotion ? 'auto' : 'smooth'
-      });
-    });
-
-    scroller.addEventListener('scroll', updateArrows, { passive: true });
-    rowControllers.push({ update: updateArrows });
-
-    block.append(header, scroller);
+    partControllers.push({ id: part.id, el: block, carousel });
     return block;
   }
 
   function buildVideoRows() {
     const videos = REEL_ITEMS.filter((item) => !item.isPortrait);
 
-    // Shortcuts
+    // 3 jump filter buttons
     const shortcutFrag = document.createDocumentFragment();
-    CATEGORIES.forEach((cat) => {
-      const count = videos.filter((v) => v.category === cat.id).length;
+    VIDEO_PARTS.forEach((part) => {
+      const partVideos = videos.filter((v) => part.categories.includes(v.category));
       const link = document.createElement('a');
       link.className = 'filter-pill';
-      link.href = `#row-${cat.id}`;
-      link.textContent = `${cat.label} ${count}`;
+      link.href = `#part-${part.id}`;
+      link.textContent = `${part.label} ${partVideos.length}`;
       shortcutFrag.appendChild(link);
     });
     categoryShortcuts.appendChild(shortcutFrag);
 
-    // Rows in order: Products, Fashion, (Football + Cafes), (Gardens + Community)
-    const rowsFrag = document.createDocumentFragment();
-    const byCat = Object.fromEntries(
-      CATEGORIES.map((cat) => [cat.id, videos.filter((v) => v.category === cat.id)])
-    );
+    // 3 stacked full-width carousel parts
+    const partsFrag = document.createDocumentFragment();
+    VIDEO_PARTS.forEach((part) => {
+      const partVideos = videos.filter((v) => part.categories.includes(v.category));
+      partsFrag.appendChild(createPartBlock(part, partVideos));
+    });
+    categoryRows.appendChild(partsFrag);
 
-    rowsFrag.appendChild(createRowBlock(CATEGORIES[0], byCat.products));
-    rowsFrag.appendChild(createRowBlock(CATEGORIES[1], byCat.fashion));
+    // Eager-load covers adjacent to centre card as soon as each carousel approaches view
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const ctrl = partControllers.find((c) => c.el === entry.target);
+          if (ctrl) ctrl.carousel.activate();
+          io.unobserve(entry.target);
+        });
+      }, { rootMargin: '320px 0px' });
 
-    const pairOne = document.createElement('div');
-    pairOne.className = 'category-pair';
-    pairOne.append(
-      createRowBlock(CATEGORIES[2], byCat.football),
-      createRowBlock(CATEGORIES[3], byCat.cafes)
-    );
-    rowsFrag.appendChild(pairOne);
-
-    const pairTwo = document.createElement('div');
-    pairTwo.className = 'category-pair';
-    pairTwo.append(
-      createRowBlock(CATEGORIES[4], byCat.gardens),
-      createRowBlock(CATEGORIES[5], byCat.community)
-    );
-    rowsFrag.appendChild(pairTwo);
-
-    categoryRows.appendChild(rowsFrag);
-
-    requestAnimationFrame(updateAllRowArrows);
-    window.addEventListener('resize', updateAllRowArrows, { passive: true });
+      partControllers.forEach((ctrl) => io.observe(ctrl.el));
+    } else {
+      partControllers.forEach((ctrl) => ctrl.carousel.activate());
+    }
   }
 
   // =========================================================
@@ -1161,9 +1284,6 @@
   // INIT
   // =========================================================
 
-  buildPool();
-  renderReel(true);
-  prefetchNeighbors(0);
   playOpeningSpin();
   buildClients();
   buildServices();

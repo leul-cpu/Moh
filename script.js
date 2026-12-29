@@ -26,6 +26,7 @@
       shortName: 'Madiga',
       title: 'Eat Healthy. Feel Great. Relax in Comfort.',
       client: 'Madiga Cafe',
+      clientId: '',
       category: 'cafes',
       url: 'https://vt.tiktok.com/ZSXDvSJfA/',
       isDark: false
@@ -36,6 +37,7 @@
       shortName: 'Viral',
       title: 'Top Performing Video',
       client: 'Atlantic Trading',
+      clientId: 'atlantic-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSHKjf5Wv/',
       isDark: false
@@ -46,9 +48,10 @@
       shortName: 'Teaser',
       title: 'Coming Soon Teaser',
       client: 'Sheva Toys',
+      clientId: 'sheva-toys',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSQJv829J/',
-      isDark: true
+      isDark: false
     },
     {
       id: 'v4',
@@ -56,6 +59,7 @@
       shortName: 'Chairs',
       title: 'Chairs & Table Set',
       client: 'Atlantic Trading',
+      clientId: 'atlantic-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSx2BBGY1/',
       isDark: false
@@ -66,6 +70,7 @@
       shortName: 'Umbrella',
       title: 'Lighted Umbrellas (3x3)',
       client: 'Atlantic Trading',
+      clientId: 'atlantic-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSx2B2XWW/',
       isDark: false
@@ -76,6 +81,7 @@
       shortName: 'Patio',
       title: '4 Set Chair With One Table',
       client: 'Atlantic Trading',
+      clientId: 'atlantic-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSxWE7E5y/',
       isDark: false
@@ -86,6 +92,7 @@
       shortName: 'Park',
       title: 'Friendship Park Project',
       client: 'Yidenkachew Gardening',
+      clientId: 'yidenkachew-gardening',
       category: 'gardens',
       url: 'https://vt.tiktok.com/ZSHKjD3KA/',
       isDark: false
@@ -96,6 +103,7 @@
       shortName: 'Washer',
       title: 'Washing Machine',
       client: 'Perfect Electronics',
+      clientId: 'perfect-electronics',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSQmko8rN/',
       isDark: false
@@ -106,6 +114,7 @@
       shortName: 'Garden',
       title: 'Gardening Services',
       client: 'Yidenkachew Gardening',
+      clientId: 'yidenkachew-gardening',
       category: 'gardens',
       url: 'https://vt.tiktok.com/ZSHKj6q91/',
       isDark: false
@@ -116,6 +125,7 @@
       shortName: 'Skills',
       title: 'Highlight Reel 1',
       client: 'Football',
+      clientId: '',
       category: 'football',
       url: 'https://vt.tiktok.com/ZSmYVKx3j/',
       isDark: true
@@ -126,6 +136,7 @@
       shortName: 'Match',
       title: 'Match Summary',
       client: 'Football',
+      clientId: '',
       category: 'football',
       url: 'https://vt.tiktok.com/ZSmYqJ3sB/',
       isDark: false
@@ -135,7 +146,8 @@
       key: 'ZSmYVP952',
       shortName: 'Apparel',
       title: 'Brand Showcase',
-      client: 'NUR Men\'s Wear',
+      client: "NUR Men's Wear",
+      clientId: 'nur-mens-wear',
       category: 'fashion',
       url: 'https://vt.tiktok.com/ZSmYVP952/',
       isDark: false
@@ -145,7 +157,8 @@
       key: 'ZSmYVG9yv',
       shortName: 'Style',
       title: 'Highlight Reel',
-      client: 'NUR Men\'s Wear',
+      client: "NUR Men's Wear",
+      clientId: 'nur-mens-wear',
       category: 'fashion',
       url: 'https://vt.tiktok.com/ZSmYVG9yv/',
       isDark: false
@@ -155,7 +168,8 @@
       key: 'ZSmYVbfnR',
       shortName: 'Studio',
       title: 'Styling BTS',
-      client: 'NUR Men\'s Wear',
+      client: "NUR Men's Wear",
+      clientId: 'nur-mens-wear',
       category: 'fashion',
       url: 'https://vt.tiktok.com/ZSmYVbfnR/',
       isDark: false
@@ -165,7 +179,8 @@
       key: 'ZSmYV9oPs',
       shortName: 'Outfits',
       title: 'Creative Transition',
-      client: 'NUR Men\'s Wear',
+      client: "NUR Men's Wear",
+      clientId: 'nur-mens-wear',
       category: 'fashion',
       url: 'https://vt.tiktok.com/ZSmYV9oPs/',
       isDark: false
@@ -176,6 +191,7 @@
       shortName: 'Cafe',
       title: 'Cafe Vibe Reel',
       client: 'Cafe Promo',
+      clientId: '',
       category: 'cafes',
       url: 'https://vt.tiktok.com/ZSmYqyRFw/',
       isDark: true
@@ -186,6 +202,7 @@
       shortName: 'Event',
       title: 'Religious Institution',
       client: 'Community Coverage',
+      clientId: '',
       category: 'community',
       url: 'https://vt.tiktok.com/ZSmYqBkUd/',
       isDark: false
@@ -196,6 +213,7 @@
       shortName: 'Tutors',
       title: 'Wabi Tutors',
       client: 'Education Promotion',
+      clientId: 'wabi-tutors',
       category: 'community',
       url: 'https://vt.tiktok.com/ZSmYq8Fhv/',
       isDark: false
@@ -206,6 +224,7 @@
       shortName: 'Stitch',
       title: 'Embroidery Trading',
       client: 'Embroidery Trading',
+      clientId: 'embroidery-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSmYqBh9S/',
       isDark: false
@@ -216,6 +235,7 @@
       shortName: 'Toys',
       title: 'Toys Showcase',
       client: 'Sheva Toys',
+      clientId: 'sheva-toys',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSCks3jRY/',
       isDark: false
@@ -226,6 +246,7 @@
       shortName: 'Nesbir',
       title: 'Nesbir Trading PLC',
       client: 'Nesbir Trading',
+      clientId: 'nesbir-trading',
       category: 'products',
       url: 'https://vt.tiktok.com/ZSCkGrwpT/',
       isDark: false
@@ -234,47 +255,77 @@
 
   const SERVICES = [
     {
+      id: 'video-editing',
       name: 'Video editing',
       desc: 'Short cuts for TikTok and Reels that hold people in the first three seconds.',
-      covers: ['ZSHKjf5Wv', 'ZSmYV9oPs', 'ZSmYVKx3j']
+      cover: 'ZSHKjf5Wv',
+      coverAlt: 'Top Performing Video — Atlantic Trading'
     },
     {
+      id: 'social-media',
       name: 'Social media',
       desc: 'I run your profiles: posting, replies and organic growth.',
-      covers: ['ZSx2B2XWW', 'ZSCks3jRY', 'ZSXDvSJfA']
+      cover: 'ZSx2B2XWW',
+      coverAlt: 'Lighted Umbrellas (3x3) — Atlantic Trading'
     },
     {
+      id: 'content',
       name: 'Content',
       desc: 'Ideas and visuals made around your brand.',
-      covers: ['ZSmYVP952', 'ZSQmko8rN', 'ZSCkGrwpT']
+      cover: 'ZSmYVbfnR',
+      coverAlt: "Styling BTS — NUR Men's Wear"
     },
     {
+      id: 'strategy',
       name: 'Strategy',
       desc: 'Campaign plans based on data.',
-      covers: ['ZSHKjD3KA', 'ZSmYq8Fhv', 'ZSx2BBGY1']
+      cover: null,
+      coverAlt: ''
     },
     {
+      id: 'graphic-design',
       name: 'Graphic design',
       desc: 'Banners, visuals and branded assets.',
-      covers: ['ZSQJv829J', 'ZSmYqBh9S', 'ZSmYVG9yv']
+      cover: null,
+      coverAlt: ''
     },
     {
+      id: 'event-filming',
       name: 'Event filming',
       desc: 'Filmed on site, cut to the highlights.',
-      covers: ['ZSmYqBkUd', 'ZSmYqJ3sB', 'ZSHKj6q91']
+      cover: 'ZSmYqBkUd',
+      coverAlt: 'Religious Institution — Community Coverage'
     }
   ];
 
   const BRANDS = [
-    { name: 'Atlantic Trading', url: 'https://www.tiktok.com/@atlantic.trading', cover: 'ZSx2B2XWW' },
-    { name: "NUR Men's Wear", url: 'https://www.tiktok.com/@nur_mens_wear3', cover: 'ZSmYVP952' },
-    { name: 'Sheva Toys', url: 'https://www.tiktok.com/@sheva.toys', cover: 'ZSCks3jRY' },
-    { name: 'Yidenkachew Gardening', url: 'https://www.tiktok.com/@yidenkachew.gardening', cover: 'ZSHKjD3KA' },
-    { name: 'Perfect Electronics', url: 'https://www.tiktok.com/@perfectelectronicsss', cover: 'ZSQmko8rN' },
-    { name: 'Wabi Tutors', url: 'https://www.tiktok.com/@wabi.tutors', cover: 'ZSmYq8Fhv' },
-    { name: 'College Adama Academy', url: 'https://www.tiktok.com/@collegeadama_academy', cover: 'ZSmYqJ3sB' },
-    { name: 'Embroidery Trading', url: 'https://www.tiktok.com/@embroidery.trading', cover: 'ZSmYqBh9S' },
-    { name: 'Nesbir Trading', url: 'https://vt.tiktok.com/ZSCkGrwpT/', cover: 'ZSCkGrwpT' }
+    { id: 'atlantic-trading', name: 'Atlantic Trading', url: 'https://www.tiktok.com/@atlantic.trading', cover: 'ZSx2B2XWW' },
+    { id: 'nur-mens-wear', name: "NUR Men's Wear", url: 'https://www.tiktok.com/@nur_mens_wear3', cover: 'ZSmYVP952' },
+    { id: 'sheva-toys', name: 'Sheva Toys', url: 'https://www.tiktok.com/@sheva.toys', cover: 'ZSCks3jRY' },
+    { id: 'yidenkachew-gardening', name: 'Yidenkachew Gardening', url: 'https://www.tiktok.com/@yidenkachew.gardening', cover: 'ZSHKjD3KA' },
+    { id: 'perfect-electronics', name: 'Perfect Electronics', url: 'https://www.tiktok.com/@perfectelectronicsss', cover: 'ZSQmko8rN' },
+    { id: 'wabi-tutors', name: 'Wabi Tutors', url: 'https://www.tiktok.com/@wabi.tutors', cover: 'ZSmYq8Fhv' },
+    { id: 'college-adama-academy', name: 'College Adama Academy', url: 'https://www.tiktok.com/@collegeadama_academy', cover: 'ZSmYqJ3sB' },
+    { id: 'embroidery-trading', name: 'Embroidery Trading', url: 'https://www.tiktok.com/@embroidery.trading', cover: 'ZSmYqBh9S' },
+    { id: 'nesbir-trading', name: 'Nesbir Trading', url: 'https://vt.tiktok.com/ZSCkGrwpT/', cover: 'ZSCkGrwpT' }
+  ];
+
+  const CATEGORIES = [
+    { id: 'products', label: 'Products' },
+    { id: 'fashion', label: 'Fashion' },
+    { id: 'football', label: 'Football' },
+    { id: 'cafes', label: 'Cafes' },
+    { id: 'gardens', label: 'Gardens' },
+    { id: 'community', label: 'Community' }
+  ];
+
+  const CHAT_REPLIES = [
+    { label: 'Products', text: "Hi Mohammed, I sell products and I'd like a video." },
+    { label: 'Fashion', text: "Hi Mohammed, I have a fashion brand and I'd like a video." },
+    { label: 'Football', text: 'Hi Mohammed, I need a football video.' },
+    { label: 'Cafe', text: "Hi Mohammed, I run a cafe and I'd like a video." },
+    { label: 'Garden', text: "Hi Mohammed, I do garden work and I'd like a video." },
+    { label: 'Something else', text: "Hi Mohammed, I'd like to talk about a video." }
   ];
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -295,13 +346,20 @@
   const menuClose = document.getElementById('menu-close');
   const mobileDrawer = document.getElementById('mobile-drawer');
 
-  const seeAllBtn = null;
-  const allVideosPanel = document.getElementById('all-videos-panel');
-  const videosGrid = document.getElementById('videos-grid');
-  const filterPills = document.querySelectorAll('.filter-pill');
+  const clientsGrid = document.getElementById('clients-grid');
+  const activeClientBar = document.getElementById('active-client-bar');
+  const activeClientStatus = document.getElementById('active-client-status');
+  const clearHighlightBtn = document.getElementById('clear-highlight-btn');
 
   const servicesList = document.getElementById('services-list');
-  const brandsParagraph = document.getElementById('brands-paragraph');
+  const previewTitleEl = document.getElementById('preview-title');
+  const previewDescEl = document.getElementById('preview-desc');
+  const previewFrameWrap = document.getElementById('preview-frame-wrap');
+  const previewImgEl = document.getElementById('preview-img');
+
+  const categoryShortcuts = document.getElementById('category-shortcuts');
+  const categoryRows = document.getElementById('category-rows');
+  const chatReplies = document.getElementById('chat-replies');
 
   // Create real anchor for "Watch on TikTok" alongside the "Spin the reel" button
   const watchLink = document.createElement('a');
@@ -693,33 +751,294 @@
   });
 
   // =========================================================
-  // ALL 21 VIDEOS GRID + FILTERS
+  // SECTION 1: CLIENTS — CONTACT SHEET
   // =========================================================
 
-  let gridBuilt = false;
+  let activeClientId = null;
 
-  function buildGrid() {
-    if (gridBuilt) return;
-    gridBuilt = true;
+  function setClientHighlight(clientId, shouldScroll = false) {
+    activeClientId = clientId;
+    const brand = BRANDS.find((b) => b.id === clientId);
+    const matchingCards = [];
 
-    const videos = REEL_ITEMS.filter((item) => !item.isPortrait);
+    document.querySelectorAll('.client-tile.is-interactive').forEach((btn) => {
+      const isActive = clientId !== null && btn.dataset.clientId === clientId;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    document.querySelectorAll('.video-card').forEach((card) => {
+      const isMatch = clientId !== null && card.dataset.clientId === clientId;
+      card.classList.toggle('is-highlighted', isMatch);
+      const badge = card.querySelector('.video-match-badge');
+      if (badge) {
+        badge.textContent = isMatch && brand ? brand.name : '';
+      }
+      if (isMatch) {
+        matchingCards.push(card);
+      }
+    });
+
+    if (clientId && brand && matchingCards.length > 0) {
+      const count = matchingCards.length;
+      activeClientStatus.textContent = `Showing ${count} ${count === 1 ? 'video' : 'videos'} for ${brand.name}`;
+      activeClientBar.hidden = false;
+
+      if (shouldScroll) {
+        const firstCard = matchingCards[0];
+        const rowBlock = firstCard.closest('.category-row-block');
+        const scroller = firstCard.closest('.row-scroller');
+        const behavior = prefersReducedMotion ? 'auto' : 'smooth';
+
+        if (rowBlock) {
+          rowBlock.scrollIntoView({ behavior, block: 'start' });
+        }
+        if (scroller) {
+          const targetLeft = Math.max(0, firstCard.offsetLeft - scroller.offsetLeft - 4);
+          scroller.scrollTo({ left: targetLeft, behavior });
+        }
+      }
+    } else {
+      activeClientStatus.textContent = '';
+      activeClientBar.hidden = true;
+    }
+  }
+
+  function buildClients() {
     const frag = document.createDocumentFragment();
+    const videos = REEL_ITEMS.filter((item) => !item.isPortrait);
+
+    BRANDS.forEach((brand) => {
+      const matchCount = videos.filter((v) => v.clientId === brand.id).length;
+      const isInteractive = matchCount > 0;
+
+      const el = document.createElement(isInteractive ? 'button' : 'div');
+      el.className = `client-tile ${isInteractive ? 'is-interactive' : 'is-static'}`;
+      if (isInteractive) {
+        el.type = 'button';
+        el.dataset.clientId = brand.id;
+        el.setAttribute('aria-pressed', 'false');
+        el.setAttribute('aria-label', `${brand.name} — jump to ${matchCount} ${matchCount === 1 ? 'video' : 'videos'}`);
+      }
+
+      const wrap = document.createElement('span');
+      wrap.className = 'client-thumb-wrap';
+
+      const img = document.createElement('img');
+      img.className = `client-thumb${brand.cover === 'ZSmYq8Fhv' ? ' is-centered' : ''}`;
+      img.src = `assets/webp/${brand.cover}-240.webp`;
+      img.width = 240;
+      img.height = 240;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = isInteractive ? '' : brand.name;
+      wrap.appendChild(img);
+
+      const name = document.createElement('span');
+      name.className = 'client-name';
+      name.textContent = brand.name;
+
+      el.append(wrap, name);
+
+      if (isInteractive) {
+        const mark = document.createElement('span');
+        mark.className = 'client-active-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = 'Selected';
+        el.appendChild(mark);
+
+        el.addEventListener('click', () => {
+          if (activeClientId === brand.id) {
+            setClientHighlight(null, false);
+          } else {
+            setClientHighlight(brand.id, true);
+          }
+        });
+      }
+
+      frag.appendChild(el);
+    });
+
+    clientsGrid.appendChild(frag);
+    clearHighlightBtn.addEventListener('click', () => setClientHighlight(null, false));
+  }
+
+  // =========================================================
+  // SECTION 2: SERVICES — EDITING TIMELINE
+  // =========================================================
+
+  function updateDesktopPreview(srv) {
+    previewTitleEl.textContent = srv.name;
+    previewDescEl.textContent = srv.desc;
+    if (srv.cover) {
+      previewImgEl.src = `assets/webp/${srv.cover}-400.webp`;
+      previewImgEl.srcset = `assets/webp/${srv.cover}-240.webp 240w, assets/webp/${srv.cover}-400.webp 400w`;
+      previewImgEl.sizes = '158px';
+      previewImgEl.alt = srv.coverAlt;
+      previewFrameWrap.hidden = false;
+    } else {
+      previewImgEl.removeAttribute('src');
+      previewImgEl.removeAttribute('srcset');
+      previewImgEl.alt = '';
+      previewFrameWrap.hidden = true;
+    }
+  }
+
+  function createSvgIcon(pathD, className) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add(className);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', pathD);
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.2');
+    path.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildServices() {
+    const frag = document.createDocumentFragment();
+
+    SERVICES.forEach((srv, idx) => {
+      const isOpen = idx === 0;
+      const item = document.createElement('div');
+      item.className = `track-item${isOpen ? ' is-open' : ''}`;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'track-btn';
+      btn.setAttribute('aria-expanded', String(isOpen));
+      btn.setAttribute('aria-controls', `track-panel-${srv.id}`);
+
+      const name = document.createElement('span');
+      name.className = 'track-name';
+      name.textContent = srv.name;
+
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'track-toggle-icon';
+      iconWrap.append(
+        createSvgIcon('M10 4.5V15.5M4.5 10H15.5', 'icon-plus'),
+        createSvgIcon('M4.5 10H15.5', 'icon-minus')
+      );
+
+      btn.append(name, iconWrap);
+
+      const panel = document.createElement('div');
+      panel.className = 'track-panel';
+      panel.id = `track-panel-${srv.id}`;
+      panel.hidden = !isOpen;
+
+      const desc = document.createElement('p');
+      desc.className = 'track-desc';
+      desc.textContent = srv.desc;
+      panel.appendChild(desc);
+
+      if (srv.cover) {
+        const thumb = document.createElement('div');
+        thumb.className = 'track-thumb';
+        const img = document.createElement('img');
+        img.src = `assets/webp/${srv.cover}-240.webp`;
+        img.width = 240;
+        img.height = 427;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = srv.coverAlt;
+        thumb.appendChild(img);
+        panel.appendChild(thumb);
+      }
+
+      btn.addEventListener('click', () => {
+        servicesList.querySelectorAll('.track-item').forEach((otherItem) => {
+          const isThis = otherItem === item;
+          otherItem.classList.toggle('is-open', isThis);
+          const otherBtn = otherItem.querySelector('.track-btn');
+          const otherPanel = otherItem.querySelector('.track-panel');
+          if (otherBtn) otherBtn.setAttribute('aria-expanded', String(isThis));
+          if (otherPanel) otherPanel.hidden = !isThis;
+        });
+        updateDesktopPreview(srv);
+      });
+
+      item.append(btn, panel);
+      frag.appendChild(item);
+    });
+
+    servicesList.appendChild(frag);
+    updateDesktopPreview(SERVICES[0]);
+  }
+
+  // =========================================================
+  // SECTION 3: VIDEOS — ONE ROW PER CATEGORY
+  // =========================================================
+
+  const rowControllers = [];
+
+  function updateAllRowArrows() {
+    rowControllers.forEach((ctrl) => ctrl.update());
+  }
+
+  function createRowBlock(cat, videos) {
+    const block = document.createElement('div');
+    block.className = 'category-row-block';
+    block.id = `row-${cat.id}`;
+
+    const header = document.createElement('div');
+    header.className = 'row-header';
+
+    const heading = document.createElement('h3');
+    heading.className = 'row-heading';
+    heading.appendChild(document.createTextNode(cat.label));
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'row-count';
+    countSpan.textContent = `(${videos.length})`;
+    heading.appendChild(countSpan);
+
+    const arrows = document.createElement('div');
+    arrows.className = 'row-arrows';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'row-arrow';
+    prevBtn.setAttribute('aria-label', `Scroll ${cat.label} left`);
+    prevBtn.appendChild(createSvgIcon('M12.5 4.5L7 10L12.5 15.5', 'arrow-svg'));
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'row-arrow';
+    nextBtn.setAttribute('aria-label', `Scroll ${cat.label} right`);
+    nextBtn.appendChild(createSvgIcon('M7.5 4.5L13 10L7.5 15.5', 'arrow-svg'));
+
+    arrows.append(prevBtn, nextBtn);
+    header.append(heading, arrows);
+
+    const scroller = document.createElement('div');
+    scroller.className = 'row-scroller';
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-label', `${cat.label} videos`);
 
     videos.forEach((v) => {
       const card = document.createElement('a');
-      card.className = 'grid-card';
+      card.className = 'video-card';
       card.href = v.url;
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
+      card.dataset.videoId = v.id;
+      card.dataset.clientId = v.clientId;
       card.dataset.category = v.category;
 
       const wrap = document.createElement('div');
-      wrap.className = 'grid-thumb-wrap';
+      wrap.className = 'video-thumb-wrap';
 
       const img = document.createElement('img');
       img.src = `assets/webp/${v.key}-240.webp`;
       img.srcset = `assets/webp/${v.key}-240.webp 240w, assets/webp/${v.key}-400.webp 400w`;
-      img.sizes = '(max-width: 767px) 45vw, 240px';
+      img.sizes = '(max-width: 767px) 60vw, 220px';
       img.width = 240;
       img.height = 427;
       img.loading = 'lazy';
@@ -728,141 +1047,114 @@
       wrap.appendChild(img);
 
       const meta = document.createElement('div');
-      meta.className = 'grid-meta';
+      meta.className = 'video-meta';
 
       const title = document.createElement('span');
-      title.className = 'grid-title';
+      title.className = 'video-title';
       title.textContent = v.title;
 
       const client = document.createElement('span');
-      client.className = 'grid-client';
+      client.className = 'video-client';
       client.textContent = v.client;
 
-      meta.append(title, client);
+      const badge = document.createElement('span');
+      badge.className = 'video-match-badge';
+      badge.setAttribute('aria-hidden', 'true');
+
+      meta.append(title, client, badge);
       card.append(wrap, meta);
-      frag.appendChild(card);
+      scroller.appendChild(card);
     });
 
-    videosGrid.appendChild(frag);
+    function updateArrows() {
+      const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+      prevBtn.hidden = scroller.scrollLeft <= 2;
+      nextBtn.hidden = maxScroll <= 2 || scroller.scrollLeft >= maxScroll - 2;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      scroller.scrollBy({
+        left: -Math.max(232, scroller.clientWidth * 0.75),
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      scroller.scrollBy({
+        left: Math.max(232, scroller.clientWidth * 0.75),
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
+      });
+    });
+
+    scroller.addEventListener('scroll', updateArrows, { passive: true });
+    rowControllers.push({ update: updateArrows });
+
+    block.append(header, scroller);
+    return block;
   }
 
-  filterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      const filter = pill.dataset.filter;
-      filterPills.forEach((p) => {
-        const active = p === pill;
-        p.classList.toggle('is-selected', active);
-        p.setAttribute('aria-selected', String(active));
-      });
+  function buildVideoRows() {
+    const videos = REEL_ITEMS.filter((item) => !item.isPortrait);
 
-      videosGrid.querySelectorAll('.grid-card').forEach((card) => {
-        card.hidden = filter !== 'all' && card.dataset.category !== filter;
-      });
-    });
-  });
-
-  // =========================================================
-  // SERVICES (6 stacked strips, first open)
-  // =========================================================
-
-  function buildServices() {
-    const frag = document.createDocumentFragment();
-
-    SERVICES.forEach((srv, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `service-strip${idx === 0 ? ' is-open' : ''}`;
-      btn.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
-
-      const inner = document.createElement('span');
-      inner.className = 'service-strip-inner';
-
-      const name = document.createElement('span');
-      name.className = 'service-name';
-      name.textContent = srv.name;
-
-      const desc = document.createElement('span');
-      desc.className = 'service-desc';
-      desc.textContent = srv.desc;
-
-      const covers = document.createElement('span');
-      covers.className = 'service-covers';
-      covers.setAttribute('aria-hidden', 'true');
-
-      srv.covers.forEach((key) => {
-        const pop = document.createElement('span');
-        pop.className = 'service-pop-card';
-        const img = document.createElement('img');
-        img.src = `assets/webp/${key}-240.webp`;
-        img.width = 240;
-        img.height = 427;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.alt = '';
-        pop.appendChild(img);
-        covers.appendChild(pop);
-      });
-
-      inner.append(name, desc, covers);
-      btn.appendChild(inner);
-
-      btn.addEventListener('click', () => {
-        servicesList.querySelectorAll('.service-strip').forEach((strip) => {
-          const isThis = strip === btn;
-          strip.classList.toggle('is-open', isThis);
-          strip.setAttribute('aria-expanded', isThis ? 'true' : 'false');
-        });
-      });
-
-      frag.appendChild(btn);
-    });
-
-    servicesList.appendChild(frag);
-  }
-
-  // =========================================================
-  // BRANDS (running paragraph with inline rounded squares)
-  // =========================================================
-
-  function buildBrands() {
-    const frag = document.createDocumentFragment();
-
-    BRANDS.forEach((brand, idx) => {
+    // Shortcuts
+    const shortcutFrag = document.createDocumentFragment();
+    CATEGORIES.forEach((cat) => {
+      const count = videos.filter((v) => v.category === cat.id).length;
       const link = document.createElement('a');
-      link.className = 'brand-link';
-      link.href = brand.url;
+      link.className = 'filter-pill';
+      link.href = `#row-${cat.id}`;
+      link.textContent = `${cat.label} ${count}`;
+      shortcutFrag.appendChild(link);
+    });
+    categoryShortcuts.appendChild(shortcutFrag);
+
+    // Rows in order: Products, Fashion, (Football + Cafes), (Gardens + Community)
+    const rowsFrag = document.createDocumentFragment();
+    const byCat = Object.fromEntries(
+      CATEGORIES.map((cat) => [cat.id, videos.filter((v) => v.category === cat.id)])
+    );
+
+    rowsFrag.appendChild(createRowBlock(CATEGORIES[0], byCat.products));
+    rowsFrag.appendChild(createRowBlock(CATEGORIES[1], byCat.fashion));
+
+    const pairOne = document.createElement('div');
+    pairOne.className = 'category-pair';
+    pairOne.append(
+      createRowBlock(CATEGORIES[2], byCat.football),
+      createRowBlock(CATEGORIES[3], byCat.cafes)
+    );
+    rowsFrag.appendChild(pairOne);
+
+    const pairTwo = document.createElement('div');
+    pairTwo.className = 'category-pair';
+    pairTwo.append(
+      createRowBlock(CATEGORIES[4], byCat.gardens),
+      createRowBlock(CATEGORIES[5], byCat.community)
+    );
+    rowsFrag.appendChild(pairTwo);
+
+    categoryRows.appendChild(rowsFrag);
+
+    requestAnimationFrame(updateAllRowArrows);
+    window.addEventListener('resize', updateAllRowArrows, { passive: true });
+  }
+
+  // =========================================================
+  // SECTION 4: CONTACT — START THE CHAT
+  // =========================================================
+
+  function buildChatReplies() {
+    const frag = document.createDocumentFragment();
+    CHAT_REPLIES.forEach((reply) => {
+      const link = document.createElement('a');
+      link.className = 'chat-reply-btn';
+      link.href = `https://t.me/Mo_square?text=${encodeURIComponent(reply.text)}`;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-
-      const [firstWord, ...restWords] = brand.name.split(' ');
-      const lead = document.createElement('span');
-      lead.className = 'brand-lead';
-
-      const img = document.createElement('img');
-      img.className = 'brand-square';
-      img.src = `assets/webp/${brand.cover}-240.webp`;
-      img.width = 96;
-      img.height = 96;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = '';
-
-      lead.append(img, document.createTextNode(firstWord));
-      link.appendChild(lead);
-
-      if (restWords.length > 0) {
-        link.appendChild(document.createTextNode(` ${restWords.join(' ')}`));
-      }
-
+      link.textContent = reply.label;
       frag.appendChild(link);
-
-      const sep = document.createElement('span');
-      sep.className = 'brand-comma';
-      sep.textContent = idx < BRANDS.length - 1 ? ', ' : '.';
-      frag.appendChild(sep);
     });
-
-    brandsParagraph.appendChild(frag);
+    chatReplies.appendChild(frag);
   }
 
   // =========================================================
@@ -873,7 +1165,8 @@
   renderReel(true);
   prefetchNeighbors(0);
   playOpeningSpin();
+  buildClients();
   buildServices();
-  buildGrid();
-  buildBrands();
+  buildVideoRows();
+  buildChatReplies();
 })();

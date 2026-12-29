@@ -9,17 +9,20 @@
 
   <link rel="preload" href="assets/fonts/gasoek-one-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/webp/portrait-400.webp" as="image" type="image/webp" imagesrcset="assets/webp/portrait-240.webp 240w, assets/webp/portrait-400.webp 400w, assets/webp/portrait-540.webp 540w" imagesizes="(max-width: 767px) 236px, 262px">
+  <link rel="preload" href="IMG_0659.webp" as="image" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@600;700&display=swap">
 
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- Hero: The Reel (opens on cream, cycles cream -> bordeaux -> black) -->
-  <section id="videos" class="reel-stage" data-theme="cream" aria-label="Featured work reel">
+  <!-- Hero: Cover Star (cream background, cutout portrait, stickers, badge, two CTAs) -->
+  <section id="top" class="cover-stage" aria-labelledby="hero-heading">
     <header class="top-bar">
-      <a href="#videos" class="brand-mark" aria-label="Mohammed Alewi home">Moh<sup>2</sup></a>
+      <a href="#top" class="brand-mark" aria-label="Mohammed Alewi home">Moh<sup>2</sup></a>
 
       <nav class="desktop-nav" aria-label="Primary">
         <a href="#videos">Videos</a>
@@ -48,41 +51,42 @@
       </nav>
     </div>
 
-    <main id="main-content">
-      <div class="reel-hero">
-        <h1 class="hero-display" id="hero-heading">
-          <span class="word-top" id="hero-word-top">Mohammed</span>
-          <span class="word-bottom" id="hero-word-bottom">Alewi</span>
+    <main id="main-content" class="cover-main">
+      <div class="cover-hero">
+        <h1 class="cover-display" id="hero-heading">
+          <span class="cover-word cover-word--top">Mohammed</span>
+          <span class="cover-word cover-word--bottom">Alewi</span>
         </h1>
 
-        <div class="reel-viewport" id="reel-viewport" tabindex="0" role="region" aria-roledescription="carousel" aria-label="3D video reel">
-          <div class="reel-tilt">
-            <div class="reel-track" id="reel-track"></div>
+        <div class="cover-photo-wrap">
+          <img
+            src="IMG_0659.webp"
+            width="324"
+            height="512"
+            alt="Mohammed Alewi, arms crossed"
+            class="cover-photo"
+            loading="eager"
+            decoding="sync"
+            fetchpriority="high"
+          >
+
+          <div class="cover-badge" aria-label="50M+ views so far">
+            <span class="cover-badge-num">50M+</span>
+            <span class="cover-badge-label">views so far</span>
           </div>
 
-          <div class="reel-arrows">
-            <button type="button" class="reel-arrow reel-prev" id="reel-prev" aria-label="Previous video">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M12.5 4.5L7 10L12.5 15.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <button type="button" class="reel-arrow reel-next" id="reel-next" aria-label="Next video">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M7.5 4.5L13 10L7.5 15.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="reel-footer">
-          <p class="reel-caption" id="reel-caption" aria-live="polite">
-            I edit short videos and run social accounts for brands in Ethiopia.
+          <p class="cover-sticker cover-sticker--one">
+            <span class="cover-sticker-wipe"><span lang="am" class="sticker-ethiopic">ሰላም!</span> I edit videos</span>
           </p>
 
-          <div class="reel-actions">
-            <button type="button" class="btn btn-main" id="reel-main-btn">Spin the reel</button>
-            <a href="https://t.me/Mo_square" target="_blank" rel="noopener noreferrer" class="btn btn-second" id="reel-second-btn">Telegram me</a>
-          </div>
+          <p class="cover-sticker cover-sticker--two">
+            <span class="cover-sticker-wipe">for brands in Ethiopia</span>
+          </p>
+        </div>
+
+        <div class="cover-actions">
+          <a href="#videos" class="cover-btn cover-btn--primary">Watch the work</a>
+          <a href="https://t.me/Mo_square" target="_blank" rel="noopener noreferrer" class="cover-btn cover-btn--secondary">Telegram me</a>
         </div>
       </div>
     </main>
@@ -130,8 +134,8 @@
   </section>
 
   <!-- Section 3: Videos — Three carousels (cream) -->
-  <section id="all-videos-panel" class="videos-section" aria-labelledby="videos-heading">
-    <div class="section-inner">
+  <section id="videos" class="videos-section" aria-labelledby="videos-heading">
+    <div class="section-inner" id="all-videos-panel">
       <div class="videos-head">
         <h2 id="videos-heading" class="section-heading">All 21 videos</h2>
         <nav class="shortcut-row" id="category-shortcuts" aria-label="Jump to video section"></nav>

@@ -1,13 +1,6 @@
 (() => {
   'use strict';
 
-  const THEMES = ['cream', 'bordeaux', 'black'];
-  const THEME_HEX = {
-    cream: '#F5E6B8',
-    bordeaux: '#5F0B1F',
-    black: '#131211'
-  };
-
   const REEL_ITEMS = [
     {
       id: 'portrait',
@@ -330,17 +323,6 @@
   const desktopQuery = window.matchMedia('(min-width: 1024px)');
   const isReducedMotion = () => reducedMotionQuery.matches;
 
-  const stageEl = document.getElementById('videos');
-  const wordTopEl = document.getElementById('hero-word-top');
-  const wordBottomEl = document.getElementById('hero-word-bottom');
-  const reelViewport = document.getElementById('reel-viewport');
-  const reelTrack = document.getElementById('reel-track');
-  const reelPrevBtn = document.getElementById('reel-prev');
-  const reelNextBtn = document.getElementById('reel-next');
-  const reelCaptionEl = document.getElementById('reel-caption');
-  const reelMainBtn = document.getElementById('reel-main-btn');
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-
   const menuToggle = document.getElementById('menu-toggle');
   const menuClose = document.getElementById('menu-close');
   const mobileDrawer = document.getElementById('mobile-drawer');
@@ -359,15 +341,6 @@
   const categoryShortcuts = document.getElementById('category-shortcuts');
   const categoryRows = document.getElementById('category-rows');
   const chatReplies = document.getElementById('chat-replies');
-
-  // Create real anchor for "Watch on TikTok" alongside the "Spin the reel" button
-  const watchLink = document.createElement('a');
-  watchLink.className = 'btn btn-main';
-  watchLink.target = '_blank';
-  watchLink.rel = 'noopener noreferrer';
-  watchLink.textContent = 'Watch on TikTok';
-  watchLink.hidden = true;
-  reelMainBtn.insertAdjacentElement('afterend', watchLink);
 
   // =========================================================
   // HELPERS
@@ -407,7 +380,7 @@
   }
 
   // =========================================================
-  // SHARED 3D REEL CAROUSEL (used by Hero + 3 Video Parts)
+  // SHARED 3D REEL CAROUSEL (used only by the 3 Video Parts)
   // =========================================================
 
   function createReelCarousel({
@@ -776,89 +749,6 @@
 
     return api;
   }
-
-  // =========================================================
-  // HERO REEL
-  // =========================================================
-
-  let themeStep = 0;
-
-  function updateStageMeta(item) {
-    const isDesktop = desktopQuery.matches;
-
-    let nextTheme = 'cream';
-    if (!item.isPortrait) {
-      nextTheme = item.isDark ? 'cream' : THEMES[themeStep % THEMES.length];
-    }
-    stageEl.dataset.theme = nextTheme;
-    if (themeMeta) {
-      themeMeta.setAttribute('content', THEME_HEX[nextTheme]);
-    }
-
-    if (item.isPortrait) {
-      stageEl.classList.remove('is-video-active');
-      wordTopEl.textContent = 'Mohammed';
-      wordBottomEl.textContent = 'Alewi';
-      reelCaptionEl.textContent = item.title;
-      reelMainBtn.hidden = false;
-      watchLink.hidden = true;
-    } else {
-      stageEl.classList.add('is-video-active');
-      if (isDesktop) {
-        wordTopEl.textContent = 'Mohammed';
-        wordBottomEl.textContent = 'Alewi';
-      } else {
-        wordTopEl.textContent = item.shortName;
-        wordBottomEl.textContent = '';
-      }
-      reelCaptionEl.textContent = item.client ? `${item.title} — ${item.client}` : item.title;
-      reelMainBtn.hidden = true;
-      watchLink.hidden = false;
-      watchLink.href = item.url;
-    }
-  }
-
-  let lastHeroIdx = 0;
-
-  const heroCarousel = createReelCarousel({
-    items: REEL_ITEMS,
-    viewport: reelViewport,
-    track: reelTrack,
-    prevBtn: reelPrevBtn,
-    nextBtn: reelNextBtn,
-    poolSizeDesktop: 9,
-    poolSizePhone: 5,
-    visibleDesktop: 7,
-    visiblePhone: 3,
-    stepDesktop: 182,
-    stepPhone: 172,
-    highPriorityFirst: true,
-    deferInitialLoad: false,
-    onChange: (item, idx) => {
-      if (item.isPortrait) {
-        themeStep = 0;
-      } else if (idx !== lastHeroIdx) {
-        const len = REEL_ITEMS.length;
-        const fwd = wrapIndexFor(idx - lastHeroIdx, len);
-        const dir = fwd <= len / 2 ? 1 : -1;
-        themeStep = (themeStep + (dir >= 0 ? 1 : 2)) % THEMES.length;
-      }
-      lastHeroIdx = idx;
-      updateStageMeta(item);
-    }
-  });
-
-  // Opening animation: turns in from the side once and stops on the portrait (<900ms)
-  function playOpeningSpin() {
-    if (isReducedMotion()) return;
-    reelTrack.style.transition = 'none';
-    reelTrack.style.transform = 'translate3d(72px, 0, -40px) rotateY(-20deg)';
-    void reelTrack.offsetWidth;
-    reelTrack.style.transition = 'transform 760ms cubic-bezier(0.22, 1.1, 0.36, 1)';
-    reelTrack.style.transform = 'translate3d(0, 0, 0) rotateY(0deg)';
-  }
-
-  reelMainBtn.addEventListener('click', () => heroCarousel.goTo(heroCarousel.getIndex() + 1, 1));
 
   // =========================================================
   // MOBILE MENU DRAWER
@@ -1284,7 +1174,6 @@
   // INIT
   // =========================================================
 
-  playOpeningSpin();
   buildClients();
   buildServices();
   buildVideoRows();

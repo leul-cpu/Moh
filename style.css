@@ -92,53 +92,41 @@ a {
 }
 
 /* =========================================================
-   SECTION 1: THE REEL STAGE (Cream -> Bordeaux -> Black)
+   SECTION 1: COVER STAR HERO (Cream)
    ========================================================= */
 
-.reel-stage {
+@keyframes cover-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.cover-stage {
   --bg: var(--cream);
   --display: var(--bordeaux);
   --ink: var(--black);
-  --btn-main-bg: var(--black);
-  --btn-main-fg: var(--cream);
-  --btn-sec-bg: var(--bordeaux);
-  --btn-sec-fg: var(--cream);
   --focus: var(--black);
 
   position: relative;
-  min-height: 100svh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
-  background-color: var(--bg);
-  color: var(--ink);
-  transition: background-color 350ms ease, color 350ms ease;
+  background-color: var(--cream);
+  color: var(--black);
   overflow: hidden;
 }
 
-.reel-stage[data-theme="bordeaux"] {
-  --bg: var(--bordeaux);
-  --display: var(--cream);
-  --ink: var(--cream);
-  --btn-main-bg: var(--cream);
-  --btn-main-fg: var(--black);
-  --btn-sec-bg: var(--black);
-  --btn-sec-fg: var(--cream);
-  --focus: var(--cream);
+.cover-stage :focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
 }
 
-.reel-stage[data-theme="black"] {
-  --bg: var(--black);
-  --display: var(--cream);
-  --ink: var(--cream);
-  --btn-main-bg: var(--cream);
-  --btn-main-fg: var(--black);
-  --btn-sec-bg: var(--bordeaux);
-  --btn-sec-fg: var(--cream);
-  --focus: var(--cream);
-}
-
-.reel-stage :focus-visible {
-  outline: 3px solid var(--focus);
+.cover-btn--primary:focus-visible,
+.cover-btn--secondary:focus-visible {
+  outline: 3px solid var(--black);
   outline-offset: 3px;
 }
 
@@ -245,62 +233,216 @@ a {
   padding: 6px 0;
 }
 
-/* Hero layout (Phone-first 390px) */
-main {
+/* Hero layout (Phone-first, below 1024px) */
+.cover-main {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.reel-hero {
+.cover-hero {
   position: relative;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 4px 16px 14px;
+  padding: 0;
 }
 
-.hero-display {
+.cover-display {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
   margin: 0;
+  padding: 0 16px;
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 0.86;
-  letter-spacing: -0.015em;
-  color: var(--display);
-  transition: color 350ms ease;
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  color: var(--bordeaux);
   pointer-events: none;
   user-select: none;
 }
 
-.word-top {
+.cover-word {
   display: block;
   position: relative;
-  z-index: 2;
-  font-size: clamp(48px, 14.8vw, 221px);
+  white-space: nowrap;
   text-align: center;
-  white-space: nowrap;
 }
 
-.word-bottom {
-  display: block;
+/* Each word sized independently to span full width minus 16px side margins */
+.cover-word--top {
+  font-size: min(calc((100vw - 32px) / 6.75), 10svh);
+  line-height: 0.86;
+}
+
+.cover-word--bottom {
+  font-size: min(calc((100vw - 32px) / 3.4), 17svh);
+  line-height: 0.82;
+  margin-top: -0.02em;
+}
+
+/* Fills all remaining space from bottom of name to bottom of 100svh, overlapping "Alewi" by 20px */
+.cover-photo-wrap {
   position: relative;
-  z-index: 12;
-  font-size: clamp(66px, 22vw, 262px);
-  text-align: right;
+  z-index: 5;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  margin: -20px auto 0;
+  pointer-events: none;
+}
+
+.cover-photo {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+}
+
+/* Positioned as percentages of .cover-photo-wrap (matching photo height) */
+.cover-badge {
+  position: absolute;
+  z-index: 8;
+  top: 10%;
+  right: 12px;
+  width: min(92px, 16svh);
+  height: min(92px, 16svh);
+  border-radius: 50%;
+  background-color: var(--black);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px;
+  transform: rotate(-10deg);
+}
+
+.cover-badge-num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: min(26px, 4.4svh);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.cover-badge-label {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: min(11px, 1.8svh);
+  line-height: 1.1;
   margin-top: 2px;
+}
+
+.cover-sticker {
+  position: absolute;
+  z-index: 9;
+  margin: 0;
+  padding: 7px 12px;
+  border: 2px solid var(--black);
+  border-radius: 8px;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: clamp(13px, 3.8vw, 17px);
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-.reel-stage.is-video-active .word-bottom {
-  display: none;
+.sticker-ethiopic {
+  font-family: 'Noto Sans Ethiopic', var(--font-text);
+  font-weight: 700;
 }
 
-.reel-stage.is-video-active .word-top {
-  font-size: clamp(54px, 17vw, 221px);
+.cover-sticker-wipe {
+  display: inline-block;
+  clip-path: inset(0 0 0 0);
 }
 
-/* 3D Reel Viewport */
+.cover-sticker--one {
+  top: 40%;
+  left: 12px;
+  right: auto;
+  background-color: #FFFDF5;
+  color: var(--black);
+  transform: rotate(-4deg);
+}
+
+.cover-sticker--one .cover-sticker-wipe {
+  animation: cover-wipe 0.35s ease-out 0s backwards;
+}
+
+.cover-sticker--two {
+  top: 55%;
+  right: 12px;
+  left: auto;
+  background-color: #C4160F;
+  color: #FFFFFF;
+  transform: rotate(3deg);
+}
+
+.cover-sticker--two .cover-sticker-wipe {
+  animation: cover-wipe 0.35s ease-out 0.35s backwards;
+}
+
+.cover-actions {
+  position: absolute;
+  z-index: 12;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cover-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  min-height: 52px;
+  padding: 0 12px;
+  border: 2px solid var(--cream);
+  border-radius: 14px;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: clamp(13.5px, 3.8vw, 16px);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.cover-btn--primary {
+  background-color: var(--black);
+  color: var(--cream);
+}
+
+.cover-btn--primary:hover {
+  background-color: #2B2927;
+}
+
+.cover-btn--secondary {
+  background-color: var(--bordeaux);
+  color: var(--cream);
+}
+
+.cover-btn--secondary:hover {
+  background-color: #7A102A;
+}
+
+/* Shared 3D Reel Carousel (used by Videos section) */
 .reel-viewport {
   position: relative;
   z-index: 6;
@@ -425,29 +567,7 @@ main {
   transform: translateY(2px);
 }
 
-/* Caption + Buttons */
-.reel-footer {
-  position: relative;
-  z-index: 14;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 10px;
-}
-
-.reel-caption {
-  margin: 0;
-  font-weight: 600;
-  font-size: 19px;
-  line-height: 1.25;
-  max-width: 34ch;
-}
-
-.reel-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
+/* Buttons (shared by Videos section) */
 
 .btn {
   display: inline-flex;
@@ -1256,78 +1376,140 @@ main {
 }
 
 @media (min-width: 1024px) {
-  .reel-hero {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    padding: 0 36px 16px;
-    min-height: calc(100svh - 120px);
+  .cover-stage {
+    height: 100svh;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
   }
 
-  .hero-display {
-    position: relative;
-    grid-row: 1 / 4;
-    grid-column: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 8px 0 12px;
+  .cover-stage .top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: clamp(10px, 1.8svh, 22px) 3% 0;
   }
 
-  .word-top {
-    text-align: center;
-    z-index: 2;
+  .cover-main {
+    position: absolute;
+    inset: 0;
   }
 
-  .word-bottom {
-    text-align: right;
-    z-index: 2;
-    margin-top: 0;
-  }
-
-  .reel-stage.is-video-active .word-bottom {
+  .cover-hero {
+    position: absolute;
+    inset: 0;
     display: block;
+    padding: 0;
   }
 
-  .reel-stage.is-video-active .word-top {
-    font-size: clamp(48px, 14.8vw, 221px);
+  .cover-display {
+    position: absolute;
+    inset: 0;
   }
 
-  .reel-viewport {
-    grid-row: 1 / 4;
-    grid-column: 1;
-    align-self: center;
-    height: 520px;
-    margin: -24px 0 0;
+  /* "Mohammed": ~97% of W, top at ~10% of H, behind the photo */
+  .cover-word--top {
+    position: absolute;
+    top: 10%;
+    left: 1.5%;
+    right: 1.5%;
+    width: 97%;
+    text-align: center;
+    font-size: min(14.2vw, 29svh);
+    line-height: 0.85;
+    z-index: 2;
+  }
+
+  /* "Alewi": right aligned, ~46% of W, baseline near bottom edge, in front of photo */
+  .cover-word--bottom {
+    position: absolute;
+    bottom: 1.5%;
+    right: 1.5%;
+    text-align: right;
+    font-size: min(14vw, 29svh);
+    line-height: 0.8;
+    margin-top: 0;
     z-index: 8;
   }
 
-  .reel-tilt {
-    transform: rotate(-5deg);
+  /* Flatten wrapper on desktop so photo, stickers, and badge position directly against W x H */
+  .cover-photo-wrap {
+    display: contents;
   }
 
-  .reel-track {
-    width: 262px;
-    height: 466px;
+  /* Photo: ~79% of H tall, centred near 50% of W, bleeding off the bottom */
+  .cover-photo {
+    position: absolute;
+    left: 50%;
+    bottom: -3%;
+    transform: translateX(-50%);
+    height: 79%;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    z-index: 4;
   }
 
-  .reel-arrows {
-    padding: 0 18px;
+  /* Badge: ~10% of W across, at 72% W / 46% H */
+  .cover-badge {
+    top: 46%;
+    left: 72%;
+    right: auto;
+    width: min(10vw, 20.5svh);
+    height: min(10vw, 20.5svh);
+    padding: 0.5%;
+    z-index: 10;
   }
 
-  .reel-footer {
-    grid-row: 3;
-    grid-column: 1;
-    align-self: end;
-    max-width: 440px;
-    margin-top: 0;
-    padding-bottom: 14px;
+  .cover-badge-num {
+    font-size: min(2.75vw, 5.6svh);
+  }
+
+  .cover-badge-label {
+    font-size: min(0.95vw, 1.95svh);
+    margin-top: 0.12em;
+  }
+
+  /* Stickers: left side, ~3% of W for text size (shrinks with H on shorter screens) */
+  .cover-sticker {
+    padding: 0.22em 0.42em;
+    border-radius: 0.2em;
+    font-size: min(2.85vw, 5.8svh);
+    z-index: 10;
+  }
+
+  .cover-sticker--one {
+    top: 55%;
+    left: 3%;
+    right: auto;
+  }
+
+  .cover-sticker--two {
+    top: 70%;
+    left: 7%;
+    right: auto;
+  }
+
+  /* Buttons: bottom left, 68px tall (scales down smoothly on very short screens), larger text */
+  .cover-actions {
+    left: 3%;
+    right: auto;
+    bottom: 3%;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(10px, 0.9vw, 18px);
+    width: auto;
     z-index: 12;
   }
 
-  .reel-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+  .cover-btn {
+    height: min(68px, 8.2svh);
+    min-height: 50px;
+    min-width: clamp(180px, 12vw, 236px);
+    padding: 0 clamp(20px, 1.7vw, 34px);
+    font-size: clamp(17px, min(1.25vw, 2.5svh), 22px);
   }
 
   /* Clients: 10 clients in 2 clean rows of 5 on desktop */
@@ -1465,17 +1647,58 @@ main {
   }
 }
 
+@media (max-width: 1023px) and (max-height: 680px) {
+  .cover-stage .top-bar {
+    padding: 8px 16px 2px;
+  }
+
+  .cover-photo-wrap {
+    margin-top: -16px;
+  }
+
+  .cover-badge {
+    width: min(74px, 14svh);
+    height: min(74px, 14svh);
+    padding: 5px;
+  }
+
+  .cover-badge-num {
+    font-size: min(21px, 3.9svh);
+  }
+
+  .cover-badge-label {
+    font-size: 9.5px;
+  }
+
+  .cover-sticker {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  .cover-actions {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cover-btn {
+    height: 46px;
+    min-height: 46px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 374px) {
-  .word-top {
-    font-size: 40px;
+  .cover-sticker {
+    font-size: 12.5px;
+    padding: 6px 10px;
   }
 
-  .reel-stage.is-video-active .word-top {
-    font-size: 44px;
+  .cover-actions {
+    gap: 8px;
   }
 
-  .word-bottom {
-    font-size: 58px;
+  .cover-btn {
+    padding: 0 8px;
+    font-size: 13.5px;
   }
 
   .clients-grid {
@@ -1496,8 +1719,17 @@ main {
     scroll-behavior: auto;
   }
 
-  .reel-stage,
-  .hero-display,
+  .cover-badge,
+  .cover-sticker {
+    transform: none !important;
+  }
+
+  .cover-sticker-wipe {
+    animation: none !important;
+    clip-path: none !important;
+  }
+
+  .cover-btn,
   .reel-track,
   .reel-card,
   .reel-arrow,
